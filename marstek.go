@@ -27,6 +27,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 )
@@ -38,6 +39,7 @@ type mkConfig struct {
 	Unit    int    `json:"unit"`
 	TaktSek int    `json:"takt_sek"`
 	Modell  string `json:"modell"`
+	Mac     string `json:"mac,omitempty"` // ab 0.1.177: Adresse per MAC wiederfinden (macsuche.go); ältere KAI schicken keine
 }
 type mkWert struct {
 	M    string  `json:"m"`
@@ -106,6 +108,8 @@ const (
 	mkSocMin       = 12
 )
 
+const mkFehlerStumm = "Batterie antwortet nicht: "
+
 type mkLeseReg struct {
 	M   string
 	Reg int
@@ -153,7 +157,7 @@ func mkLies(lies func(reg int) ([]uint16, error), stempel string) ([]mkWert, str
 		regs, err := lies(r.Reg)
 		if err != nil {
 			if i == 0 && smKeineAntwort(err) {
-				return nil, "Batterie antwortet nicht: " + err.Error()
+				return nil, mkFehlerStumm + err.Error()
 			}
 			if fehler == "" {
 				fehler = fmt.Sprintf("Register %d: %v", r.Reg, err)
@@ -362,6 +366,9 @@ type mkZustand struct {
 	// und ob die Batterie eingerichtet ist (Einrichtung aus KAI, auch die zuletzt gemerkte)
 	zuletzt      map[string]mkWert
 	eingerichtet bool
+	// Gerät per MAC wiederfinden (0.1.177): neue Adresse, bis KAI sie übernommen hat; MAC zur funktionierenden Adresse (Lernen)
+	fund   *macFund
+	macIst string
 }
 
 var mkStand = &mkZustand{}
@@ -406,6 +413,53 @@ func (z *mkZustand) laden() {
 	if mkDateiLesen("zwang.json", &zw) && zw.BisAt != "" {
 		z.zwang = &zw
 	}
+	var f macFund
+	if mkDateiLesen("adresse.json", &f) && f.Neu != "" {
+		z.fund = &f
+	}
+}
+
+// mkKonfigMitFund (rein): Einrichtung aus KAI mit einer noch nicht bestätigten, per MAC gefundenen Adresse zusammenführen.
+//   - KAI nennt schon die neue Adresse → übernommen, Fund erledigt.
+//   - KAI nennt noch die alte Adresse und dieselbe MAC → KAI hat die Meldung noch nicht verarbeitet: neue Adresse behalten.
+//   - sonst (Adresse/MAC in KAI geändert, oder ein KAI ohne MAC-Suche) → KAI gilt, Fund verworfen.
+func mkKonfigMitFund(kai mkConfig, f *macFund) (mkConfig, *macFund) {
+	if f == nil {
+		return kai, nil
+	}
+	if kai.Host == f.Neu {
+		return kai, nil
+	}
+	if kai.Host == f.Alt && macNorm(kai.Mac) != "" && macNorm(kai.Mac) == f.Mac {
+		kai.Host = f.Neu
+		return kai, f
+	}
+	return kai, nil
+}
+
+// mkAdresseSuchen: nach „Batterie antwortet nicht“ die Batterie über ihre MAC suchen (gedrosselt, macsuche.go). Gefunden →
+// neue Adresse merken (Datei, übersteht Neustart), laufendes Erzwingen mitziehen, an KAI melden. Rückgabe: neue Adresse.
+func (z *mkZustand) adresseSuchen(cfg *mkConfig, fehler string, s *macSucher, jetzt time.Time) string {
+	if cfg.Mac == "" || !strings.HasPrefix(fehler, mkFehlerStumm) {
+		return ""
+	}
+	neu, _ := s.suche("batterie", cfg.Mac, cfg.Host, jetzt)
+	if neu == "" {
+		return ""
+	}
+	f := &macFund{Alt: cfg.Host, Neu: neu, Mac: macNorm(cfg.Mac), At: jetzt.UTC().Format(time.RFC3339)}
+	cfg.Host = neu
+	z.mu.Lock()
+	z.fund = f
+	if z.zwang != nil && z.zwang.Host == f.Alt {
+		z.zwang.Host = neu
+		mkDateiSchreiben("zwang.json", z.zwang)
+	}
+	z.mu.Unlock()
+	mkDateiSchreiben("adresse.json", f)
+	mkDateiSchreiben("konfig.json", *cfg)
+	logEvent("info", fmt.Sprintf("Batterie: Adresse per MAC %s gefunden: %s → %s", f.Mac, f.Alt, f.Neu))
+	return neu
 }
 
 // sichern: Warteschlange und offene Rückmeldungen auf die Platte (nimmt die Sperre selbst).
@@ -440,6 +494,12 @@ func (z *mkZustand) melden(k *KaiClient) (*mkAntwort, int, error) {
 	}
 	if !z.gelesen.IsZero() {
 		stand["gelesen_at"] = smZeit(z.gelesen)
+	}
+	if z.fund != nil {
+		stand["adresse"] = *z.fund // per MAC gefunden — KAI übernimmt sie in die Einrichtung (ab 0.1.177)
+	}
+	if z.macIst != "" {
+		stand["mac_ist"] = z.macIst // MAC zur funktionierenden Adresse — KAI trägt sie ein, wenn dort noch keine steht
 	}
 	z.mu.Unlock()
 	data, code, err := k.do("POST", "/api/edge/batterie", map[string]any{"werte": werte, "erledigt": erledigt, "stand": stand})
@@ -597,8 +657,19 @@ func (a *App) batterieLoop() {
 				if unit == 0 {
 					unit = 1
 				}
-				werte, fehler := mkLies(func(reg int) ([]uint16, error) { return mkLeseReg1(cfg.Host, port, unit, reg) }, smStempel(time.Now()))
+				lies := func(reg int) ([]uint16, error) { return mkLeseReg1(cfg.Host, port, unit, reg) }
+				werte, fehler := mkLies(lies, smStempel(time.Now()))
+				if len(werte) == 0 && z.adresseSuchen(&cfg, fehler, macSuche, time.Now()) != "" {
+					werte, fehler = mkLies(lies, smStempel(time.Now())) // gleich unter der neuen Adresse lesen
+				}
+				mac := ""
+				if len(werte) > 0 {
+					mac = macSuche.lerne(cfg.Host)
+				}
 				z.mu.Lock()
+				if mac != "" {
+					z.macIst = mac
+				}
 				w, _ := mkAufnehmen(z.werte, werte, z.offline, z.letzte, time.Now(), mkOfflineIv, mkPufferMax)
 				if len(w) != len(z.werte) {
 					z.letzte = time.Now()
@@ -624,7 +695,13 @@ func (a *App) batterieLoop() {
 			} else if err == nil && ant != nil {
 				if ant.Config != nil {
 					war := cfg.Aktiv
-					cfg = *ant.Config
+					z.mu.Lock()
+					cfg, z.fund = mkKonfigMitFund(*ant.Config, z.fund)
+					offen := z.fund != nil
+					z.mu.Unlock()
+					if !offen {
+						mkDateiWeg("adresse.json")
+					}
 					mkDateiSchreiben("konfig.json", cfg)
 					if cfg.Aktiv && !war {
 						logEvent("info", fmt.Sprintf("Batterie: Lesen eingeschaltet (%s:%d, Unit %d, alle %d s)", cfg.Host, cfg.Port, cfg.Unit, cfg.TaktSek))
