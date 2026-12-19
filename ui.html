@@ -90,6 +90,7 @@ body.medienrolle .nur-bw{display:none!important}
     <h2>Kopplung mit KAI</h2>
     <div id="kop_ok" style="display:none">
       <p><b id="kop_text">Gekoppelt</b></p>
+      <p class="muted" id="kop_adresse" style="display:none;margin-top:4px"></p>
       <p class="muted" style="margin-top:6px">Die Einstellungen dieses Geräts werden in KAI gepflegt (Administration → Monitoring → Schiffe &amp; Landestellen) und hier automatisch übernommen. Hier geänderte Werte überschreibt KAI beim nächsten Abgleich – am Gerät bleiben nur KAI-Adresse und Netzwerk.</p>
       <div class="btns" style="margin-top:8px"><button class="ghost" onclick="entkoppeln()">Kopplung lösen</button><span id="kop_loes_msg" class="muted" style="align-self:center"></span></div>
       <p class="muted" style="margin-top:6px">„Kopplung lösen“ trennt das Gerät von KAI – danach kannst du es mit einem neuen Code neu koppeln (z. B. wenn der Datensatz in KAI fehlt). Netzwerk und die lokalen Einstellungen bleiben erhalten.</p>
@@ -510,6 +511,11 @@ async function loadCfg(){
   const rolle=c.rolle==='audio'?'Bordmusik':c.rolle==='bildschirm'?'Bildschirm':c.rolle==='anzeigerwaechter'?'Anzeigerwächter':''
   g('kop_text').textContent=gek&&c.rolle==='anzeigerwaechter'?('Gekoppelt als Anzeigerwächter mit '+(c.kai_base_url||'KAI')+' · prüft die Zielanzeiger und Sprachboxen und schickt ihnen die Telegramme aus KAI'):gek&&rolle?('Gekoppelt als '+rolle+' mit '+(c.kai_base_url||'KAI')+(c.bordwaechter?' · Position vom Bordwächter '+c.bordwaechter:' · noch kein Bordwächter bekannt')):gek?('Gekoppelt mit '+(c.kai_base_url||'KAI')+' · Schiff-ID '+(c.ship_id||0)+(c.kai_config_rev?(' · Einstellungen aus KAI, Stand '+c.kai_config_rev):' · Einstellungen aus KAI noch nicht übernommen')):''
   g('kop_form').style.display=gek?'none':'block'
+  // KAI-Adresse aus KAI umgestellt (ab 0.1.179, kaiadresse.go)
+  const ks=c.kai_adresse_stand||{}; let kt='';
+  if(ks.umgestellt_at){ kt='KAI-Adresse '+(c.kai_base_url||'')+' (aus KAI umgestellt am '+new Date(ks.umgestellt_at).toLocaleString('de-DE')+(ks.vorher?', vorher '+ks.vorher:'')+(ks.probezeit?' – wartet noch auf die Annahme des Schlüssels, sonst zurück nach 10 Min.':'')+')'; }
+  if(ks.zurueckgefallen){ kt=(kt?kt+' · ':'')+'Zurückgefallen am '+new Date(ks.zurueckgefallen.at).toLocaleString('de-DE')+': '+ks.zurueckgefallen.url+' nahm den Schlüssel nicht an'+(ks.zurueckgefallen.grund?' ('+ks.zurueckgefallen.grund+')':''); }
+  g('kop_adresse').textContent=kt; g('kop_adresse').style.display=kt?'block':'none';
   if(!g('kop_base').value) g('kop_base').value=c.kai_base_url||''
   document.body.classList.toggle('medienrolle',!!rolle); window.__rolle=rolle||'Bordwächter'
   // Mit KAI gekoppelt: alles aus KAI ist hier gesperrt (nur Anzeige); frei bleiben KAI-Adresse, Netzwerk, Anzeige-Schlüssel

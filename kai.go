@@ -243,6 +243,9 @@ type HelloResp struct {
 		URL   string `json:"url"`
 		Token string `json:"token"`
 	} `json:"bordwaechter"` // Bildschirm/Bordmusik: Bordwächter desselben Schiffs
+	KaiAdresseNeu   string `json:"kai_adresse_neu"`    // neue KAI-Adresse aus KAI (ab 0.1.179, kaiadresse.go)
+	KaiAdresseNeuAt string `json:"kai_adresse_neu_at"` // Stempel dazu: derselbe Stempel wird nicht erneut versucht
+	Status          int    `json:"-"`                  // HTTP-Antwort des Herzschlags (401/403 = Schlüssel nicht angenommen)
 }
 
 // Hello: Herzschlag an KAI. gpsHost/gpsPort werden mitgemeldet (für die Teltonika-Übersicht / Router-IP),
@@ -268,6 +271,7 @@ func (k *KaiClient) Hello(version, kind string, sys *SystemData, gpsHost string,
 	if erkennungMelden != nil {
 		body["erkennung"] = erkennungMelden() // Objekterkennung: Stand der Einrichtung + Frigate live
 	}
+	body["kai_adresse"] = kaiAdresseMeldung(k.base) // eigene Adresse: daran erkennt KAI eine gelungene Umstellung (ab 0.1.179)
 	if airplayMelden != nil {
 		if ap := airplayMelden(); ap != nil {
 			body["airplay"] = ap // AirPlay-Empfänger: installiert/läuft/Name (Rolle Bildschirm/Bordmusik)
@@ -279,12 +283,13 @@ func (k *KaiClient) Hello(version, kind string, sys *SystemData, gpsHost string,
 	if _, code, perr := k.do("GET", "/api/edge/speedtest/ping", nil); perr == nil && code == 200 {
 		body["ping_ms"] = float64(time.Since(t0).Microseconds()) / 1000.0
 	}
-	data, _, err := k.do("POST", "/api/edge/hello", body)
+	data, code, err := k.do("POST", "/api/edge/hello", body)
 	if err != nil {
 		return nil, err
 	}
 	var hr HelloResp
 	_ = json.Unmarshal(data, &hr)
+	hr.Status = code
 	return &hr, nil
 }
 

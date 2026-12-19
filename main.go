@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-const version = "0.1.177"
+const version = "0.1.179"
 
 // imAddon: läuft als Home-Assistant-Add-on (Übergang, z. B. MS-KONSTANZ 2026-11) — der Rechner gehört Home Assistant:
 // kein Hostname/SSH/VNC/Netzwerk/Kiosk setzen, keine Selbstaktualisierung (die macht Home Assistant).
@@ -188,6 +188,9 @@ func (a *App) applyConfig(n *Config) error {
 	if !applyVNCNow {
 		n.VNCPassword = a.getCfg().VNCPassword
 	}
+	if adresseNorm(n.KaiBaseURL) != adresseNorm(a.getCfg().KaiBaseURL) {
+		adresseVonHand() // Adresse von Hand/beim Koppeln geändert: eine offene Umstellung aus KAI gilt nicht mehr (kaiadresse.go)
+	}
 	if err := saveConfig(n); err != nil {
 		return err
 	}
@@ -349,7 +352,17 @@ func (a *App) heartbeatLoop() {
 			if !istAnzeigerRolle(cfg.Rolle) {
 				anzeige = anzeigeZustand(cfg) // der Anzeigerwächter hat keine Anzeige
 			}
-			if hr, err := k.Hello(version, rolleFuerKai(cfg.Rolle), a.getSys(), gh, gp, sifa, anzeige); err != nil {
+			hr, err := k.Hello(version, rolleFuerKai(cfg.Rolle), a.getSys(), gh, gp, sifa, anzeige)
+			// KAI-Adresse aus KAI umgestellt (kaiadresse.go): in der Probezeit ggf. zurück; neue Vorgabe nur aus einer 200-Antwort
+			if err != nil {
+				a.kaiAdresseErgebnis(0, err.Error())
+			} else if hr != nil {
+				a.kaiAdresseErgebnis(hr.Status, "")
+				if hr.Status == 200 {
+					go a.kaiAdresseVorgabe(hr.KaiAdresseNeu, hr.KaiAdresseNeuAt)
+				}
+			}
+			if err != nil {
 				kaiReachable = false
 				log.Printf("heartbeat: %v", err)
 			} else if hr != nil {
@@ -377,7 +390,10 @@ func (a *App) heartbeatLoop() {
 				a.airplaySollSetzen(hr.AirplaySoll, hr.AirplayBis, hr.AirplayRef, hr.AirplayVol)
 			}
 		}
-		time.Sleep(60 * time.Second)
+		select { // nach einer Umstellung der KAI-Adresse sofort (herzschlagAnstossen), sonst minütlich
+		case <-herzschlagJetzt:
+		case <-time.After(60 * time.Second):
+		}
 	}
 }
 

@@ -154,8 +154,37 @@ func TestBordmusikWachhund(t *testing.T) {
 	if bordmusikAndererModus("sitzung", true) != "unsichtbar" || bordmusikAndererModus("unsichtbar", true) != "sitzung" || bordmusikAndererModus("unsichtbar", false) != "unsichtbar" {
 		t.Fatal("Wechsel der Betriebsart falsch")
 	}
-	if bordmusikWachhundAbstand(0) != 0 || bordmusikWachhundAbstand(2) != 10*time.Minute {
+	if bordmusikWachhundAbstand(0) != 0 || bordmusikWachhundAbstand(2) != 0 || bordmusikWachhundAbstand(3) != 10*time.Minute {
 		t.Fatal("Abstand nach erfolglosen Wechseln falsch")
+	}
+}
+
+// 0.1.178 (Befund 16.12.): täglicher Hänger nach 22,77 h — die Seite lief vorher, also erst DIESELBE Betriebsart mit
+// demselben Profil (Speicher mit den Offline-Titeln bleibt); frisches Profil erst ab dem dritten erfolglosen Neustart in Folge.
+func TestBordmusikWachhundPlan(t *testing.T) {
+	pruefe := func(modus string, sitzungDa, warDa bool, wechsel int, neu string, frisch bool) {
+		t.Helper()
+		if n, f := bordmusikWachhundPlan(modus, sitzungDa, warDa, wechsel); n != neu || f != frisch {
+			t.Fatalf("Plan(%s, sitzung=%v, warDa=%v, wechsel=%d) = %s/%v, erwartet %s/%v", modus, sitzungDa, warDa, wechsel, n, f, neu, frisch)
+		}
+	}
+	pruefe("sitzung", true, true, 0, "sitzung", false)       // Hänger nach langer Laufzeit: gleiche Betriebsart, Profil bleibt
+	pruefe("unsichtbar", true, true, 0, "unsichtbar", false) // ebenso unsichtbar
+	pruefe("sitzung", false, true, 0, "unsichtbar", false)   // Sitzung inzwischen weg
+	pruefe("sitzung", true, false, 1, "unsichtbar", false)   // gleicher Neustart half nicht → andere Betriebsart, Profil bleibt
+	pruefe("unsichtbar", true, false, 2, "sitzung", true)    // auch die andere schwieg → frisches Profil
+	pruefe("sitzung", true, false, 0, "unsichtbar", false)   // nach dem Start nie gemeldet: wie bisher die andere Betriebsart
+	// Ablauf wie am Gerät: Hänger → gleiche Betriebsart; schweigt sie → andere; schweigt die → frisches Profil
+	modus, wechsel, frischBei := "sitzung", 0, -1
+	for i := 0; i < 3; i++ {
+		neu, frisch := bordmusikWachhundPlan(modus, true, i == 0, wechsel)
+		if frisch && frischBei < 0 {
+			frischBei = i
+		}
+		modus, wechsel = neu, wechsel+1
+	}
+	if frischBei != 2 {
+		t.Fatalf("frisches Profil erst beim dritten Neustart in Folge, war bei %d", frischBei)
 	}
 }
 

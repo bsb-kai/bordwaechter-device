@@ -33,7 +33,7 @@ var (
 	bmLetzterW time.Time // letzter Wachhund-Neustart
 )
 
-// bmFrischesProfil: beim nächsten Start mit frischem Browserprofil (vom Wachhund nach dem 2. Fehlschlag gesetzt).
+// bmFrischesProfil: beim nächsten Start mit frischem Browserprofil (vom Wachhund ab dem 3. Fehlschlag in Folge gesetzt).
 var bmFrischesProfil bool
 
 // profilEntsperren: Chromium sperrt sein Profil mit Rechnername+Prozessnummer (SingletonLock). Ändert KAI beim
@@ -59,9 +59,9 @@ func bordmusikHaengt(laeuft bool, start, standAt time.Time, kaiOk bool, jetzt ti
 	return standAt.IsZero() || jetzt.Sub(standAt) >= bmWachhund
 }
 
-// bordmusikWachhundAbstand: nach zwei erfolglosen Wechseln nur noch alle 10 Minuten probieren. Rein, testbar.
+// bordmusikWachhundAbstand: nach drei erfolglosen Neustarts nur noch alle 10 Minuten probieren. Rein, testbar.
 func bordmusikWachhundAbstand(wechsel int) time.Duration {
-	if wechsel >= 2 {
+	if wechsel >= 3 {
 		return 10 * time.Minute
 	}
 	return 0
@@ -117,7 +117,9 @@ func bordmusikArgsSitzung(ziel, profil string) []string {
 var anzeigeVersucht time.Time
 
 func anzeigeNachholen(cfg *Config) {
-	if cfg.Rolle != "bildschirm" || !monitorAngeschlossen() || !kioskEingerichtet() || browserLaeuft() {
+	// Bildschirm und (ab 0.1.179) Bordmusik mit Monitor — sonst bliebe die Bordmusik nach dem Umstellen der KAI-Adresse
+	// (Browser beendet, kaiadresse.go) bis zum nächsten Hochfahren stumm
+	if !istMedienRolle(cfg.Rolle) || !monitorAngeschlossen() || !kioskEingerichtet() || browserLaeuft() {
 		return
 	}
 	if time.Since(anzeigeVersucht) < 2*time.Minute {
@@ -171,6 +173,22 @@ func (a *App) bordmusikLoop() {
 	}
 }
 
+// bordmusikWachhundPlan: wie der Wachhund neu startet (0.1.178, Befund 16.12.: alle 16 Geräte hingen täglich nach
+// 22,77 h — die Seite hatte sich bis dahin gemeldet; der Wechsel der Betriebsart und das frische Profil löschten jedes Mal
+// den Speicher mit den Offline-Titeln). Rein, testbar.
+//   - hat sich die Seite seit DIESEM Start gemeldet (warDa), lief die Betriebsart → in DERSELBEN neu starten (Profil bleibt),
+//   - schwieg sie seit dem Start (wechsel = erfolglose Neustarts in Folge): in die andere Betriebsart, ab dem dritten
+//     erfolglosen Neustart in Folge (wechsel ≥ 2) mit frischem Profil.
+func bordmusikWachhundPlan(modus string, sitzungDa, warDa bool, wechsel int) (neu string, frisch bool) {
+	if warDa {
+		if modus == "sitzung" && !sitzungDa {
+			return "unsichtbar", false // Desktop-Sitzung ist weg — dann bleibt nur unsichtbar
+		}
+		return modus, false
+	}
+	return bordmusikAndererModus(modus, sitzungDa), wechsel >= 2
+}
+
 // bordmusikWachhundPruefen: meldet sich die Abspielseite nicht, den Browser in der anderen Betriebsart neu
 // starten (Desktop-Sitzung ↔ unsichtbar). Meldet sie sich, ist die jetzige Betriebsart die richtige.
 func bordmusikWachhundPruefen(ziel string) {
@@ -179,8 +197,9 @@ func bordmusikWachhundPruefen(ziel string) {
 	medMu.Unlock()
 	bmMu.Lock()
 	start, modus, wechsel, letzter := bmStart, bmModus, bmWechsel, bmLetzterW
-	if !standAt.IsZero() && standAt.After(start) {
-		bmWechsel = 0 // Seite meldet sich — gut so
+	warDa := !standAt.IsZero() && standAt.After(start)
+	if warDa {
+		bmWechsel, wechsel = 0, 0 // Seite hat sich seit diesem Start gemeldet — die Betriebsart läuft
 	}
 	bmMu.Unlock()
 	jetzt := time.Now()
@@ -189,12 +208,19 @@ func bordmusikWachhundPruefen(ziel string) {
 	}
 	u := desktopUser()
 	_, err := os.Stat("/run/user/" + strconv.Itoa(u.uid) + "/wayland-0")
-	neu := bordmusikAndererModus(modus, err == nil)
-	logEvent("warn", "Bordmusik: Abspielseite meldet sich seit "+strconv.Itoa(int(bmWachhund.Seconds()))+" s nicht (Browser "+modusText(modus)+") — Neustart "+modusText(neu))
+	neu, frisch := bordmusikWachhundPlan(modus, err == nil, warDa, wechsel)
+	wie := "Neustart " + modusText(neu)
+	if neu == modus {
+		wie = "Neustart in derselben Betriebsart (" + modusText(neu) + ")"
+	}
+	if frisch {
+		wie += " mit frischem Profil"
+	}
+	logEvent("warn", "Bordmusik: Abspielseite meldet sich seit "+strconv.Itoa(int(bmWachhund.Seconds()))+" s nicht (Browser "+modusText(modus)+") — "+wie)
 	bordmusikStop()
 	bmMu.Lock()
 	bmZwang, bmWechsel, bmLetzterW = neu, wechsel+1, jetzt
-	bmFrischesProfil = wechsel >= 1 // schon die zweite Betriebsart schwieg → frisches Profil
+	bmFrischesProfil = frisch // Profil (Speicher mit den Offline-Titeln) nur, wenn es wiederholt nicht geht
 	bmMu.Unlock()
 	if err := bordmusikStart(ziel); err != nil {
 		logEvent("error", "Bordmusik ohne Monitor nicht gestartet: "+err.Error())
@@ -334,7 +360,7 @@ func bordmusikStart(ziel string) error {
 	bmFrischesProfil = false
 	bmMu.Unlock()
 	if frisch {
-		// Wachhund: auch die andere Betriebsart schwieg — Profil beiseitelegen, mit frischem starten
+		// Wachhund: Neustart in derselben UND der anderen Betriebsart schwieg — Profil beiseitelegen, mit frischem starten
 		_ = os.RemoveAll(profil + ".alt")
 		if err := os.Rename(profil, profil+".alt"); err == nil {
 			logEvent("warn", "Bordmusik: Browserprofil zurückgesetzt (altes unter "+profil+".alt)")

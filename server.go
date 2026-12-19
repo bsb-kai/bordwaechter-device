@@ -545,7 +545,12 @@ func (a *App) routes() *http.ServeMux {
 			writeJSON(w, map[string]any{"ok": true, "aus_kai": gesperrt})
 			return
 		}
-		writeJSON(w, a.getCfg())
+		// KAI-Adresse: aus KAI umgestellt am … (ab 0.1.179, kaiadresse.go)
+		b, _ := json.Marshal(a.getCfg())
+		m := map[string]any{}
+		_ = json.Unmarshal(b, &m)
+		m["kai_adresse_stand"] = adresseFuerSeite()
+		writeJSON(w, m)
 	}))
 
 	// Mit KAI koppeln: KAI-Adresse + Kopplungscode (aus KAI, 30 Min., einmal) → Geräte-Schlüssel, Schiff
