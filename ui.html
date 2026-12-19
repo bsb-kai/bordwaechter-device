@@ -329,7 +329,7 @@ body.medienrolle .nur-bw{display:none!important}
 
 <script>
 function g(id){return document.getElementById(id)}
-async function post(u){ try{ await fetch(u,{method:'POST'}) }catch(e){} }
+async function post(u){ try{ const r=await fetch(u,{method:'POST'}); await r.text() }catch(e){} }
 async function setPos(){ await post('/api/position?lat='+g('m_lat').value+'&lng='+g('m_lng').value+'&speed_kmh='+g('m_sp').value) }
 function setField(id, active){ var e=g(id); if(!e)return; e.style.opacity=active?'':'.4'; var c=e.querySelector('input,select'); if(c) c.disabled=!active }
 function updateGpsFelder(){ const usb=g('g_src').value==='nmea'; g('f_ghost').style.display=usb?'none':''; g('f_gdev').style.display=usb?'':'none'; g('f_gbaud').style.display=usb?'':'none' }
@@ -418,7 +418,7 @@ let updChecked=false
 async function checkUpdate(){
   if(updChecked)return; updChecked=true
   try{
-    const r=await fetch('/api/update-check'); if(!r.ok)return
+    const r=await fetch('/api/update-check'); if(!r.ok){ r.text().catch(()=>{}); return }
     const j=await r.json(); const b=g('updBadge')
     if(j.updateAvailable){ b.textContent='● Neue Version '+j.latest+' verfügbar'; b.style.display='inline-block'; b.title='Jetzt „Aktualisieren" drücken' }
     else b.style.display='none'
@@ -442,7 +442,7 @@ async function doLogout(){ try{ await post('/api/logout') }catch(e){}; showLogin
 async function refresh(){
   try{
     const r=await fetch('/api/status')
-    if(r.status===401){ showLogin(); return }
+    if(r.status===401){ r.text().catch(()=>{}); showLogin(); return }
     hideLogin()
     checkUpdate()
     const s=await r.json()
@@ -482,7 +482,7 @@ async function koppeln(){
   if(j.neustart){
     // Bildschirm/Bordmusik: andere Rolle → Gerät startet neu und öffnet danach die Abspielseite aus KAI
     m.textContent='Gekoppelt als '+(j.rolle==='audio'?'Bordmusik':'Bildschirm')+' „'+j.device+'“ – Gerät startet neu und öffnet die Abspielseite …'
-    try{ await fetch('/api/reboot',{method:'POST'}) }catch(e){}
+    try{ const r=await fetch('/api/reboot',{method:'POST'}); r.text().catch(()=>{}) }catch(e){}
     return
   }
   if(j.rolle==='anzeigerwaechter'){
@@ -504,7 +504,7 @@ async function entkoppeln(){
 }
 async function loadCfg(){
   const rc=await fetch('/api/config')
-  if(rc.status===401){ showLogin(); return }
+  if(rc.status===401){ rc.text().catch(()=>{}); showLogin(); return }
   const c=await rc.json()
   const gek=!!c.edge_token
   g('kop_ok').style.display=gek?'block':'none'
@@ -560,6 +560,7 @@ async function saveCfg(){
   if(g('c_sshpw').value.trim()!=='') c.ssh_password=g('c_sshpw').value.trim()
   if(g('c_vncpw').value.trim()!=='') c.vnc_password=g('c_vncpw').value.trim()
   const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)})
+  r.text().catch(()=>{})
   g('saveMsg').textContent = r.ok ? 'Gespeichert.' : 'Fehler.'
   setTimeout(()=>g('saveMsg').textContent='',2500); loadCfg()
 }

@@ -44,13 +44,13 @@ function meldung(t){ $('meldung').textContent=t; setTimeout(function(){ $('meldu
 function senden(b){
   b.quelle='geraeteseite'
   return fetch('/api/medien/befehl',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})
-    .then(function(r){ if(r.status===401){ $('anmelden').hidden=false; throw new Error('Anmeldung nötig') } if(!r.ok) throw new Error('HTTP '+r.status); meldung('Gesendet') })
+    .then(function(r){ r.text().catch(function(){}); if(r.status===401){ $('anmelden').hidden=false; throw new Error('Anmeldung nötig') } if(!r.ok) throw new Error('HTTP '+r.status); meldung('Gesendet') })
     .catch(function(e){ meldung('Nicht gesendet: '+e.message) })
 }
 function befehl(cmd,value){ return senden({art:'befehl',cmd:cmd,value:value}) }
 function steuer(o){ return senden(Object.assign({art:'steuerung'},o)) }
 function laden(){
-  fetch('/api/medien/stand',{cache:'no-store'}).then(function(r){ if(r.status===401){ $('anmelden').hidden=false; throw 0 } return r.json() }).then(function(j){
+  fetch('/api/medien/stand',{cache:'no-store'}).then(function(r){ r.text().catch(function(){}); if(r.status===401){ $('anmelden').hidden=false; throw 0 } return r.json() }).then(function(j){
     $('titel').textContent=(j.rolle==='audio'?'Bordmusik':'Bildschirm')+' bedienen'
     var s=j.stand||{}
     $('laeuft').textContent=s.laeuft?('Läuft: '+s.laeuft):'Läuft gerade nichts'

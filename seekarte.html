@@ -808,8 +808,8 @@ async function load(){
   try{
     // Am Gerät selbst (Monitor am Pi, localhost) ist KEIN Token nötig; aus dem Netz schon.
     var r=await fetch('/api/display'+(token?('?token='+encodeURIComponent(token)):''),{cache:'no-store'})
-    if(r.status===401||r.status===403){ showMsg('Für die Anzeige aus dem Netz ein Display-Token in der Adresse verwenden (Einstellungen → Display-Token). Am Monitor direkt am Gerät ist kein Token nötig.'); return }
-    if(!r.ok) throw new Error('http '+r.status)
+    if(r.status===401||r.status===403){ r.text().catch(function(){}); showMsg('Für die Anzeige aus dem Netz ein Display-Token in der Adresse verwenden (Einstellungen → Display-Token). Am Monitor direkt am Gerät ist kein Token nötig.'); return }
+    if(!r.ok){ r.text().catch(function(){}); throw new Error('http '+r.status) }
     var s=await r.json(); fails=0
     s=await mergeManualRoute(s)
     render(s)
@@ -841,7 +841,7 @@ async function mergeManualRoute(s){
 async function loadLandings(){
   try{
     var r=await fetch('/api/landings'+(token?('?token='+encodeURIComponent(token)):''),{cache:'no-store'})
-    if(!r.ok) return
+    if(!r.ok){ r.text().catch(function(){}); return }
     var d=await r.json()
     var sel=$('zielsel'), btn=$('zielmode')
     if(!d.has_net||!d.landings||!d.landings.length){ sel.style.display='none'; btn.style.display='none'; return }
