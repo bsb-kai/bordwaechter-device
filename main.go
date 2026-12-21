@@ -9,9 +9,9 @@ import (
 	"time"
 )
 
-const version = "0.1.181"
+const version = "0.1.182"
 
-// imAddon: läuft als Home-Assistant-Add-on (Übergang, z. B. MS-KONSTANZ 2026-11) — der Rechner gehört Home Assistant:
+// imAddon: läuft als Home-Assistant-Add-on (Übergang, z. B. MS-BEISPIEL-2 2026-11) — der Rechner gehört Home Assistant:
 // kein Hostname/SSH/VNC/Netzwerk/Kiosk setzen, keine Selbstaktualisierung (die macht Home Assistant).
 var imAddon = os.Getenv("KAI_ADDON") == "1"
 
@@ -109,7 +109,7 @@ func seitenPasswortNeu(ist, kai string) (string, bool) {
 	return kai, true
 }
 
-// seitenPasswortAusKai: Passwort der Geräteseite aus dem Herzschlag (Peter 2026-11-27). Der Bordwächter bekommt es auch über die
+// seitenPasswortAusKai: Passwort der Geräteseite aus dem Herzschlag (2026-11-27). Der Bordwächter bekommt es auch über die
 // Einstellungen, der Anzeigerwächter holt keine — seine Konfig-Seite blieb trotz Passwort in KAI offen.
 func (a *App) seitenPasswortAusKai(pw string) {
 	neu, aendern := seitenPasswortNeu(a.getCfg().UIPassword, pw)

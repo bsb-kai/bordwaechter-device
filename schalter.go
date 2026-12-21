@@ -2,7 +2,7 @@ package main
 
 import "time"
 
-// Erkennung, Anzeige und SIFA getrennt (Papier „Bordwächter: Kamera, SIFA und Seekarte“, Peter 2026-12-03,
+// Erkennung, Anzeige und SIFA getrennt (Papier „Bordwächter: Kamera, SIFA und Seekarte“, 2026-12-03,
 // https://claude.ai/artifact/Bqvk92u3TcTbpGpHwfFxRj):
 //   - Erkennung: Personen und Boote, jede Erkennung mit Bild und Position an KAI (auch in der Ruhe).
 //   - Anzeige: Erkennung auf der Seekarte zeigen ja/nein — hängt nicht mehr an der SIFA.

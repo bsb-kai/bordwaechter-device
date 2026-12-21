@@ -1,6 +1,6 @@
 package main
 
-// Router-Neustart per Modbus (Peter 2026-12-03: „sollten wir vorab noch den Modbus-Start testen“; Idee vom selben Morgen:
+// Router-Neustart per Modbus (2026-12-03: „sollten wir vorab noch den Modbus-Start testen“; Idee vom selben Morgen:
 // „wäre auch Neustart durch HTML-Befehl, MQTT oder Modbus auch möglich?“). KAI schickt den Befehl „router_modbus_reboot“,
 // der Bordwächter schreibt im Schiffsnetz Register 206 = 1 des Teltonika-Routers („Set parameters“: Reboot; gleiche Zählweise
 // wie die Leseregister 147/378). Schneller als die SMS und ohne SMS-Dienst — geht aber nur, solange der Router per Netz

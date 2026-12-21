@@ -76,7 +76,7 @@ func (k *KaiClient) PostTelemetry(readings []smReading) error {
 	return nil
 }
 
-// ── Puffer ohne Netz (Peter 2026-11-18: „keine Verbindung zum Land → Werte bei sich speichern und nachliefern“) ──
+// ── Puffer ohne Netz (2026-11-18: „keine Verbindung zum Land → Werte bei sich speichern und nachliefern“) ──
 // Jeder gelesene Wert geht in eine Warteschlange und wird von vorne (älteste zuerst) an KAI geschickt; erst nach
 // dessen Bestätigung fällt er heraus. Ohne Netz wird nur alle offline_interval_sec (Vorgabe 5 min) ein Satz aufgenommen
 // — beim Verbrauch zählt die Differenz der Zählerstände, die Lücke dazwischen schadet nicht. Die Warteschlange liegt
@@ -339,10 +339,10 @@ var smStumm = map[string]bool{}
 // readSmartmeter liest alle Register aller Zähler. Das Standard-Profil ist durchweg float32 (2 Register,
 // High-Word zuerst — wie HA; regsToFloat deckt das ab). Gemischte Typen (Teltonika) kommen separat.
 //
-// ⚠️ Stummer Zähler (Peter 2026-11-18): bekommt schon die ERSTE Anfrage an einen Zähler gar keine Antwort,
+// ⚠️ Stummer Zähler (2026-11-18): bekommt schon die ERSTE Anfrage an einen Zähler gar keine Antwort,
 // werden dessen übrige Register in diesem Durchgang ausgelassen. Vorher wartete der Bordwächter bei jedem der
-// 11–13 Register die volle Zeit (5 s) — ein stromloser oder abgeklemmter Zähler (MF-FRIEDRICHSHAFEN Land RO,
-// MS-LINDAU Landzähler in Fahrt) dehnte so den Takt des GANZEN Schiffs von 30 auf 90–155 s, auch für die Zähler,
+// 11–13 Register die volle Zeit (5 s) — ein stromloser oder abgeklemmter Zähler (MF-BEISPIEL Land RO,
+// MS-BEISPIEL Landzähler in Fahrt) dehnte so den Takt des GANZEN Schiffs von 30 auf 90–155 s, auch für die Zähler,
 // die antworten. Der Zähler bleibt eingeschaltet und wird im nächsten Durchgang wieder gefragt. Antwortet ein
 // Zähler, ändert sich nichts: dieselben Anfragen in derselben Reihenfolge, ein späterer Einzelfehler überspringt
 // wie bisher nur sein Register.

@@ -333,7 +333,7 @@ func (a *App) kaiStartSync() {
 // änderbar (Festlegung 2026-10-24: Einstellungen werden in KAI gepflegt).
 // Bildschirm/Bordmusik gelten ab der Kopplung als aus KAI gesteuert (sie haben keine KAI-Einstellungen, also nie
 // KaiConfigRev > 0) — sonst verwarf ein Speichern der Konfig-Seite ihre Rolle, und das Gerät lief als Bordwächter
-// weiter (MS-Lindau 2026-10-26).
+// weiter (MS-Beispiel 2026-10-26).
 // Ebenso der Anzeigerwächter (2026-11-22): er hat keine KAI-Einstellungen, seine Rolle darf ein Speichern nicht verwerfen.
 func ausKaiGesteuert(c *Config) bool {
 	return c != nil && c.EdgeToken != "" && (c.KaiConfigRev > 0 || istKaiRolle(c.Rolle))

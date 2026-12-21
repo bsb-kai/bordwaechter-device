@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// Smartmeter-Puffer ohne Netz (Peter 2026-11-18): Werte bleiben an Bord und werden nachgeliefert.
+// Smartmeter-Puffer ohne Netz (2026-11-18): Werte bleiben an Bord und werden nachgeliefert.
 
 func werte(n int, t time.Time) []smReading {
 	out := []smReading{}
@@ -111,7 +111,7 @@ func TestSmPufferLiefertNachUndUebersteht(t *testing.T) {
 	}
 }
 
-// Stummer Zähler (Peter 2026-11-18): antwortet die erste Anfrage nicht, wird der Zähler für diesen Durchgang
+// Stummer Zähler (2026-11-18): antwortet die erste Anfrage nicht, wird der Zähler für diesen Durchgang
 // übersprungen statt je Register 5 s zu warten. Antwortende Zähler werden genau wie bisher gelesen.
 
 type smAnfrage struct {
@@ -132,7 +132,7 @@ func smFalscheLeser(t *testing.T, verhalten map[int]string) *[]smAnfrage {
 		*protokoll = append(*protokoll, smAnfrage{host, unit, startReg})
 		switch verhalten[unit] {
 		case "stumm":
-			return nil, errors.New("read tcp 192.168.82.18:502: i/o timeout")
+			return nil, errors.New("read tcp 192.168.102.18:502: i/o timeout")
 		case "ausnahme":
 			if startReg == 1 {
 				return nil, modbusAusnahme{fc: 0x83}
@@ -167,7 +167,7 @@ func smAnfragenAn(p *[]smAnfrage, slave int) int {
 
 func TestStummerZaehlerWirdNurEinmalGefragt(t *testing.T) {
 	p := smFalscheLeser(t, map[int]string{1: "ok", 2: "stumm", 3: "ok"})
-	sc := &smConfig{Enabled: true, Host: "192.168.82.18", Port: 502, Meters: []smMeter{
+	sc := &smConfig{Enabled: true, Host: "192.168.102.18", Port: 502, Meters: []smMeter{
 		smZaehler("land_fn", 1, 11), smZaehler("land_ro", 2, 11), smZaehler("gastro", 3, 13)}}
 	out := readSmartmeter(sc)
 	if got := smAnfragenAn(p, 2); got != 1 {
@@ -228,7 +228,7 @@ func TestKeineAntwortUnterscheidung(t *testing.T) {
 	if smKeineAntwort(modbusAusnahme{fc: 0x83}) || smKeineAntwort(fmt.Errorf("register 5: %w", modbusAusnahme{fc: 0x83})) {
 		t.Fatal("Modbus-Ausnahme gilt fälschlich als keine Antwort")
 	}
-	if !smKeineAntwort(errors.New("dial tcp 192.168.82.18:502: connect: connection refused")) {
+	if !smKeineAntwort(errors.New("dial tcp 192.168.102.18:502: connect: connection refused")) {
 		t.Fatal("abgelehnte Verbindung gilt nicht als keine Antwort")
 	}
 	if got := (modbusAusnahme{fc: 0x83}).Error(); got != "modbus-fehler/ausnahme (fc=0x83)" {

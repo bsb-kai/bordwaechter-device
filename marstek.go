@@ -1,7 +1,7 @@
 package main
 
-// Batteriespeicher Marstek Venus E v3 (ab KAI-Bordgerät 0.1.167, Peter 2026-12-08, Klick-Dummy „Batteriespeicher (Marstek)“
-// Fassung 2; MF-FRIEDRICHSHAFEN, Batterie 192.168.82.200, Unit 1). Nur aktiv, wenn KAI eine Einrichtung liefert
+// Batteriespeicher Marstek Venus E v3 (ab KAI-Bordgerät 0.1.167, 2026-12-08, Klick-Dummy „Batteriespeicher (Marstek)“
+// Fassung 2; MF-BEISPIEL, Batterie 192.168.102.200, Unit 1). Nur aktiv, wenn KAI eine Einrichtung liefert
 // (POST /api/edge/batterie → config.aktiv) — ältere KAI kennen die Route nicht (404), dann tut das Gerät nichts.
 //
 //   • Lesen im eingestellten Takt (Vorgabe 30 s), Werte in eine Warteschlange (Platte, übersteht Neustart), nachgeliefert

@@ -123,7 +123,7 @@ func TestBeendetAirplay(t *testing.T) {
 	}
 }
 
-// Ab 0.1.165 (Peter 2026-12-07, Friedrichshafen): uxplay im Vollbild, feste PIN aus KAI statt einer nur im Protokoll
+// Ab 0.1.165 (2026-12-07, Friedrichshafen): uxplay im Vollbild, feste PIN aus KAI statt einer nur im Protokoll
 // stehenden Zufalls-PIN; ohne gültige PIN bzw. mit zu alter Fassung startet der Empfänger NICHT (nie still ohne PIN).
 func TestUxplayArgs(t *testing.T) {
 	a, err := uxplayArgs("Friedrichshafen – Bildschirm", false, "", "1.71.1", "")
@@ -195,7 +195,7 @@ func TestAirplayLautstaerke(t *testing.T) {
 	}
 }
 
-// Ab 0.1.165: uxplay fragt die Auflösung des Monitors an (Peter 2026-12-07: „kleiner Bildschirmausschnitt … sehr stark
+// Ab 0.1.165: uxplay fragt die Auflösung des Monitors an (2026-12-07: „kleiner Bildschirmausschnitt … sehr stark
 // verpixelt“) — höchstens 1920×1080, hochkant gedreht vertauscht, ohne Monitor die uxplay-Vorgabe.
 func TestUxplayAufloesung(t *testing.T) {
 	for _, f := range []struct{ modus, dreh, soll string }{

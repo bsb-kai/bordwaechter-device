@@ -1,7 +1,7 @@
 package main
 
 // Schlanker MQTT-Empfänger (MQTT 3.1.1, nur Standardbibliothek) für Sensoren im Bord-Netz: Shelly, ESPHome,
-// Web-IO melden hier statt an Home Assistant (Peter 2026-11-07). Jeder Sensor hat einen eigenen Zugang aus KAI
+// Web-IO melden hier statt an Home Assistant (2026-11-07). Jeder Sensor hat einen eigenen Zugang aus KAI
 // (Benutzer + Kennwort, am Gerät nur als Hash) und darf nur unter seinem eigenen Thema schreiben und lesen.
 // Unterstützt: CONNECT (mit Last Will), PUBLISH QoS 0/1/2, SUBSCRIBE/UNSUBSCRIBE (Wildcards + und #),
 // zurückgehaltene Nachrichten, PING, DISCONNECT. Nicht unterstützt (nicht nötig): persistente Sitzungen.
@@ -248,7 +248,7 @@ func (b *MQTTBroker) bedienen(conn net.Conn) {
 	sauber := false
 	angemeldet := false
 	keepalive := 60 * time.Second
-	// Verbindungen, die nie angemeldet wurden, hinterlassen eine Spur (Peter 2026-11-19: ein ESP war im WLAN und erreichte
+	// Verbindungen, die nie angemeldet wurden, hinterlassen eine Spur (2026-11-19: ein ESP war im WLAN und erreichte
 	// Port 1883, im Protokoll stand trotzdem nichts — vorher wurde nur ein falsches Kennwort gemeldet).
 	grund, stufe := "", "warn"
 	defer func() {

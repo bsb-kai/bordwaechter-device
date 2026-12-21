@@ -91,11 +91,11 @@ func TestAufnahmeDruckVerlaengernHoechstens(t *testing.T) {
 }
 
 func TestAufnahmeRtspOhneTon(t *testing.T) {
-	r := aufnahmeRtsp("http://kai:geh%40im@192.168.62.156/axis-cgi/mjpg/video.cgi", "", "854x480", 10)
-	if r != "rtsp://kai:geh%40im@192.168.62.156/axis-media/media.amp?resolution=854x480&fps=10&audio=0" {
+	r := aufnahmeRtsp("http://kai:geh%40im@192.168.101.156/axis-cgi/mjpg/video.cgi", "", "854x480", 10)
+	if r != "rtsp://kai:geh%40im@192.168.101.156/axis-media/media.amp?resolution=854x480&fps=10&audio=0" {
 		t.Fatalf("RTSP falsch: %s", r)
 	}
-	if aufnahmeRtsp("", "http://192.168.62.156/axis-cgi/jpg/image.cgi", "640x360", 0) != "rtsp://192.168.62.156/axis-media/media.amp?resolution=640x360&fps=10&audio=0" {
+	if aufnahmeRtsp("", "http://192.168.101.156/axis-cgi/jpg/image.cgi", "640x360", 0) != "rtsp://192.168.101.156/axis-media/media.amp?resolution=640x360&fps=10&audio=0" {
 		t.Fatal("Rückfall Standbild-Adresse / Vorgabe-Bildrate")
 	}
 	if aufnahmeRtsp("", "", "854x480", 10) != "" {
@@ -271,7 +271,7 @@ func TestAufnahmeHochladen(t *testing.T) {
 	}
 }
 
-// Stopp und Verwerfen während der Aufnahme (ab 0.1.163, Peter 04.12.): Stopp zieht nur das Ende vor (gespeichert ab dem Vorlauf),
+// Stopp und Verwerfen während der Aufnahme (ab 0.1.163, 04.12.): Stopp zieht nur das Ende vor (gespeichert ab dem Vorlauf),
 // Verwerfen beendet ohne Speichern; beides nur, solange die Aufnahme läuft — danach greift die Automatik (speichern, senden).
 func TestAufnahmeStoppUndVerwerfen(t *testing.T) {
 	e := aufnahmeEinstVon(defaultConfig())
@@ -431,7 +431,7 @@ func TestAufnahmeMitFfmpeg(t *testing.T) {
 	}
 }
 
-// Peter 04.12.: „30 sec“ — der Ringspeicher hält nur den Vorlauf (bis 0.1.163 eine Stunde).
+// 04.12.: „30 sec“ — der Ringspeicher hält nur den Vorlauf (bis 0.1.163 eine Stunde).
 func TestRingHaeltNurDenVorlauf(t *testing.T) {
 	if h := ringHaltenFuer(30 * time.Second); h != 47*time.Second {
 		t.Fatalf("bei 30 s Vorlauf 47 s erwartet, %v", h)

@@ -1,13 +1,13 @@
 package main
 
-// Router automatisch neu starten, wenn der GPS-Fix ausbleibt (Peter 2026-12-03: „der ausfall gps auf dem teltonika wie wird der
+// Router automatisch neu starten, wenn der GPS-Fix ausbleibt (2026-12-03: „der ausfall gps auf dem teltonika wie wird der
 // erkannt und wer startet dann automatisch neu macht das der Bordwächter“ – „er sollte es automatisch machen“).
 //
 // Erkannt wird der Ausfall wie seit 0.1.142: Fix-Zeit (Register 147) gegen die Router-Uhr (Register 378). Neu: liegt der Fix länger
 // als „nach … Min. ohne Fix“ zurück, schreibt der Bordwächter Register 206 = 1 (wie der Knopf „Router neu starten (Modbus)“ in KAI)
 // und meldet das an KAI. Zwei Sperren verhindern Schleifen und doppelte Neustarts:
 //   - Laufzeit des Routers (Register 1): läuft er noch keinen Mindestabstand, wird nicht neu gestartet. So startet ein zweiter
-//     Bordwächter am selben Router (MS-LINDAU: Test und Produktion) nicht gleich noch einmal, und nach einem Neustart von Hand
+//     Bordwächter am selben Router (MS-BEISPIEL: Test und Produktion) nicht gleich noch einmal, und nach einem Neustart von Hand
 //     (SMS/Modbus) wartet die Automatik ebenfalls.
 //   - eigener letzter Versuch (gps-neustart.json neben der config.json, auch über einen Neustart des Bordwächters): frühestens
 //     nach dem Mindestabstand wieder — auch wenn der Router das Schreiben abgelehnt hat.

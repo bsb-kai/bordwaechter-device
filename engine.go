@@ -332,7 +332,7 @@ func (e *Engine) CameraHazard() {
 
 // Erkennungen: die Erkennung meldet bei jeder Abfrage die Nummern der Objekte, die gerade im Bild sind (Personen und Boote,
 // Mindestsicherheit, Wasserfläche). Solange eins da ist, gilt die Kamera als „erkannt“ (Haltezeit überbrückt Lücken).
-// Eine NEUE Nummer heißt neues Objekt → der Kamera-Alarm kommt sofort, auch wenn der vorige quittiert ist (Peter 03.12.:
+// Eine NEUE Nummer heißt neues Objekt → der Kamera-Alarm kommt sofort, auch wenn der vorige quittiert ist (03.12.:
 // „ein neues Schiff … muss natürlich dann dementsprechend eine neue Alarmierung auslösen“).
 func (e *Engine) Erkennungen(ids []string, now time.Time) {
 	e.mu.Lock()
@@ -740,7 +740,7 @@ func computeAdvisory(b *Bundle, pos Position, now time.Time, tolDefault float64)
 	}
 	// Überfällige Abfahrt: steht das Schiff noch am Abfahrtssteg (langsamer als Manövertempo, nah am Anfang der
 	// Fahrrinne) und die Soll-Abfahrt ist vorbei → keine Aufhol-Geschwindigkeit und KEINE Hochrechnung aus dem
-	// Stillstand (bis 0.1.150 stieg die Kachel „Prognose“ dort auf „7419 min zu spät“, gemeldet von der MS-LINDAU),
+	// Stillstand (bis 0.1.150 stieg die Kachel „Prognose“ dort auf „7419 min zu spät“, gemeldet von der MS-BEISPIEL),
 	// sondern „Abfahrt überfällig seit N min“ — wie KAI.
 	wartetAbfahrt := false
 	if posLive && len(leg.Geometry) >= 2 && best.dep >= 0 && float64(best.dep) <= nowMin && pos.SpeedKmh < maneuverKmh {
@@ -842,7 +842,7 @@ func (e *Engine) Tick(now time.Time) {
 	if !e.bundleAt.IsZero() {
 		st.BundleAgeSec = int(now.Sub(e.bundleAt).Seconds())
 	}
-	// Erkennung, Anzeige und SIFA getrennt (Papier „Bordwächter: Kamera, SIFA und Seekarte“, Peter 2026-12-03, schalter.go).
+	// Erkennung, Anzeige und SIFA getrennt (Papier „Bordwächter: Kamera, SIFA und Seekarte“, 2026-12-03, schalter.go).
 	sw := schalterVon(cfg)
 	camErkannt := now.Before(e.camHazardUntil)
 	st.KameraErkannt = camErkannt
@@ -955,7 +955,7 @@ func (e *Engine) Tick(now time.Time) {
 	ackPin := cfg.GPIO.AckPin
 	ackActiveLow := cfg.GPIO.AckActiveLow
 	// Snapshot-Bedarf (nur beim Aufsteigen + Kamera)
-	// Im Hafenkreis kein Bild an KAI (Peter 03.12.: „im Hafenkreis die Bilder nicht schicken“) — auch nicht beim Alarm
+	// Im Hafenkreis kein Bild an KAI (03.12.: „im Hafenkreis die Bilder nicht schicken“) — auch nicht beim Alarm
 	wantSnapshot := eventRising && cfg.Camera.Enabled && cfg.Camera.SnapshotURL != "" &&
 		bildErlaubt(st.PosValid, st.PosAgeSec, st.ImHafen, b != nil && len(b.Haefen) > 0)
 	snapURL := cfg.Camera.SnapshotURL
@@ -1024,7 +1024,7 @@ func alarmReason(st Status, cam bool) string {
 	return out
 }
 
-// bildErlaubt (rein, testbar): Bilder an KAI nur außerhalb jedes Hafenkreises (Peter 2026-12-03: „die einzige Entscheidung … ist,
+// bildErlaubt (rein, testbar): Bilder an KAI nur außerhalb jedes Hafenkreises (2026-12-03: „die einzige Entscheidung … ist,
 // dass wir im Hafenkreis die Bilder nicht schicken“). Ohne frische Position oder ohne bekannte Hafenkreise lässt sich der Hafen
 // nicht ausschließen → kein Bild. Die Erkennung selbst (Art, Uhrzeit, Position) geht weiter an KAI, nur ohne Bild.
 func bildErlaubt(posValid bool, posAgeSec int, imHafen string, haefenBekannt bool) bool {
@@ -1073,7 +1073,7 @@ func signhalf(x float64) float64 {
 }
 
 // bordbuchStand: höchste Bordbuch-Nummer des Tages aus KAI (0 = KAI schickt keine). Die Seekarte merkt sie sich beim
-// ersten Wegpunkt; kommt ein neueres Bordbuch (neue Schicht), löscht sie die Wegpunkte (Peter 10.12.).
+// ersten Wegpunkt; kommt ein neueres Bordbuch (neue Schicht), löscht sie die Wegpunkte (10.12.).
 func bordbuchStand(b *Bundle) int {
 	m := 0
 	for _, id := range b.Bordbuecher {

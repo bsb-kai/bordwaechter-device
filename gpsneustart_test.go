@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// Router bei GPS ohne Fix automatisch neu starten (gpsneustart.go, Peter 2026-12-03: „er sollte es automatisch machen“).
+// Router bei GPS ohne Fix automatisch neu starten (gpsneustart.go, 2026-12-03: „er sollte es automatisch machen“).
 
 func TestAutoNeustartVorgaben(t *testing.T) {
 	c := defaultConfig()

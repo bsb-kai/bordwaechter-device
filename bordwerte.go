@@ -1,6 +1,6 @@
 package main
 
-// Bordwerte fürs Schiffsterminal ohne Netz (Peter 2026-12-08, Klick-Dummy „Bordwerte am Schiffsterminal“ Fassung 1):
+// Bordwerte fürs Schiffsterminal ohne Netz (2026-12-08, Klick-Dummy „Bordwerte am Schiffsterminal“ Fassung 1):
 // das Terminal zeigt unter „Bordwerte“ Temperaturen der Decks, Strom (Smartmeter) und Batterie (Marstek) des eigenen Schiffs.
 // Mit Netz kommt alles aus KAI. Ohne Netz fragt die KAI-Seite den KAI-Kiosk auf demselben Gerät (localhost), der reicht die
 // Frage an diesen Dienst im Bord-Netz weiter — gleicher Weg wie Bordlicht. Zugriff nur mit dem Lese-Schlüssel aus KAI

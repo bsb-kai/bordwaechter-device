@@ -1,6 +1,6 @@
 package main
 
-// Durchreichen statt übersetzen (Peter 2026-11-25): mit KAI, das es ankündigt, gehen Sensor-Nachrichten unverändert an KAI;
+// Durchreichen statt übersetzen (2026-11-25): mit KAI, das es ankündigt, gehen Sensor-Nachrichten unverändert an KAI;
 // Lampe/Hupe und der Schlüsselschalter lesen ihre Werte aus den Quellen, die KAI mitschickt. Ohne Ankündigung (ältere KAI)
 // übersetzt das Gerät wie bisher selbst — die alte Übersetzung bleibt der Rückfall und die Messlatte für KAI.
 
@@ -155,8 +155,8 @@ func TestDurchreichenPuffertUnveraendertUndPrueftLampe(t *testing.T) {
 	s.defs = defsMitQuellen()
 	s.durchreichen = true
 	shelly := []byte(`{"method":"NotifyFullStatus","params":{"temperature:0":{"id":0,"tC":7.5},"humidity:0":{"id":0,"rh":55}}}`)
-	s.eingang(mqttZugang{Alle: true, IP: "192.168.75.52"}, "bw-temperatur/events/rpc", shelly)
-	s.eingang(mqttZugang{SensorID: 3, Praefix: "kuehl", IP: "192.168.75.60"}, "kuehl/sensor/temperatur/state", []byte("8.6"))
+	s.eingang(mqttZugang{Alle: true, IP: "192.168.103.52"}, "bw-temperatur/events/rpc", shelly)
+	s.eingang(mqttZugang{SensorID: 3, Praefix: "kuehl", IP: "192.168.103.60"}, "kuehl/sensor/temperatur/state", []byte("8.6"))
 	s.eingang(mqttZugang{SensorID: 3, Praefix: "kuehl"}, "kuehl/debug", []byte("[D][dallas]: 8.6°C"))
 	s.eingang(mqttZugang{Alle: true}, "unbekannt/events/rpc", shelly)
 	if len(s.puffer) != 0 {
@@ -171,7 +171,7 @@ func TestDurchreichenPuffertUnveraendertUndPrueftLampe(t *testing.T) {
 	if s.roh[1].SensorID != 3 || s.roh[1].Inhalt != "8.6" || s.roh[1].At == "" {
 		t.Fatalf("eigener Zugang: mit Sensor: %+v", s.roh[1])
 	}
-	if s.status[3].VerbindungIP != "192.168.75.60" || s.status[3].IP != "" || s.status[8].VerbindungIP != "192.168.75.52" {
+	if s.status[3].VerbindungIP != "192.168.103.60" || s.status[3].IP != "" || s.status[8].VerbindungIP != "192.168.103.52" {
 		t.Fatalf("Adresse aus der Verbindung für KAI: %+v %+v", s.status[3], s.status[8])
 	}
 	if len(s.logs[3]) != 1 {

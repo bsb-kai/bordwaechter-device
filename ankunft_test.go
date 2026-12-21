@@ -9,9 +9,9 @@ import (
 	"time"
 )
 
-// Gleichlauf mit KAI für „Ankunft abwarten“ (ab 0.1.152, Peter 2026-11-25): die Fälle sind in KAI erzeugt
+// Gleichlauf mit KAI für „Ankunft abwarten“ (ab 0.1.152, 2026-11-25): die Fälle sind in KAI erzeugt
 // (server/test/ankunft-abwarten.test.js, ANKUNFT_FAELLE_SCHREIBEN=1).
-//  1. regel: Eingaben aus der Nachrechnung an den echten Fahrten der MS-LINDAU + Randfälle → halten/Grund.
+//  1. regel: Eingaben aus der Nachrechnung an den echten Fahrten der MS-BEISPIEL + Randfälle → halten/Grund.
 //  2. szenario: die Fahrt vom 24.11.2026 11:20 Friedrichshafen → Romanshorn (Soll-Ankunft 12:06, angelegt ~12:10) —
 //     das Bundle, wie es das Gerät von KAI bekommt, die Positionen des Bordwächters und was KAI (gpsKioskData) zu jedem
 //     Zeitpunkt zeigt. Das Gerät muss dieselbe Fahrt, dieselbe Phase und dasselbe „Ankunft abwarten“ zeigen.

@@ -1,6 +1,6 @@
 package main
 
-// Fortsetzbarer Download für die Selbstaktualisierung (KAI-Bordgerät 0.1.139). Anlass MS-LINDAU 2026-11-17: das langsame
+// Fortsetzbarer Download für die Selbstaktualisierung (KAI-Bordgerät 0.1.139). Anlass MS-BEISPIEL 2026-11-17: das langsame
 // Schiffsnetz schaffte die 6,5 MB nicht in den alten 120 s — zweimal abgebrochen („context deadline exceeded“ bzw.
 // Verbindung abgerissen). Jetzt: bis zu 20 Min. gesamt, abgebrochen wird ein Versuch erst, wenn 60 s lang nichts kommt,
 // und der nächste Versuch setzt mit „Range“ an der Abbruchstelle fort (GitHub liefert 206).

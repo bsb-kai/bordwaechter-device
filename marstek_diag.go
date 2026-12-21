@@ -1,7 +1,7 @@
 package main
 
-// Diagnose „Modbus TCP im Schiffsnetz“ (ab 0.1.166, Peter 2026-12-07: Marstek-Speicher Venus E v3 auf der MF-FRIEDRICHSHAFEN,
-// 192.168.82.200 — „Erreichbarkeit testen“). Prüft bei allen Nachbarn aus der ARP-Tabelle Port 502 und liest bei offenem Port
+// Diagnose „Modbus TCP im Schiffsnetz“ (ab 0.1.166, 2026-12-07: Marstek-Speicher Venus E v3 auf der MF-BEISPIEL,
+// 192.168.102.200 — „Erreichbarkeit testen“). Prüft bei allen Nachbarn aus der ARP-Tabelle Port 502 und liest bei offenem Port
 // die Register eines Marstek Venus E v3 (Registerliste der HA-Integration ViperRNMC/marstek_venus_modbus, MIT, venus/components.py:
 // Ladestand 34002 ×0,1 %, Batterieleistung 30001 W (mit Vorzeichen), Batteriespannung 30100 ×0,01 V; Unit-ID 1). Nur lesend.
 

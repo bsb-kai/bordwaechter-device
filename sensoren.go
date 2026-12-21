@@ -1,13 +1,13 @@
 package main
 
-// Sensoren am Bordwächter (Peter 2026-11-07): Shelly, ESPHome und Web-IO melden per MQTT an den eingebauten
+// Sensoren am Bordwächter (2026-11-07): Shelly, ESPHome und Web-IO melden per MQTT an den eingebauten
 // Empfänger (mqttbroker.go, Port 1883). Die Zugänge kommen aus KAI (GET /api/edge/sensoren-config, nur Hash),
 // die Meldungen gehen gesammelt an KAI (POST /api/edge/sensoren-werte) und werden ohne Netz gepuffert.
 // Grenzwerte mit „Lampe/Hupe an Bord“ prüft der Bordwächter selbst — die Lampe geht auch ohne Netz an.
 // ESPHome-Firmware: der Bordwächter lädt sie von KAI und bietet sie im Bord-Netz an (/fw/<sensor>/…);
 // der Sensor holt sie sich über seine Update-Funktion.
 //
-// Durchreichen statt übersetzen (Peter 2026-11-25: „Reicht es nicht aus, dass der Bordwächter sozusagen nur als
+// Durchreichen statt übersetzen (2026-11-25: „Reicht es nicht aus, dass der Bordwächter sozusagen nur als
 // Mittelsmann auftritt?“): kündigt KAI es in sensoren-config an („durchreichen“), schickt der Bordwächter jede Nachricht
 // eines Sensors UNVERÄNDERT (Thema + Inhalt + Zeit) an KAI — welche Geräteart welchen Wert meint, weiß nur noch KAI
 // (server/src/bordsensorik-roh.js). Für Lampe/Hupe ohne Netz und den Schlüsselschalter des Lichts schickt KAI je Wert
@@ -92,7 +92,7 @@ type sensorStatus struct {
 	FW        string   `json:"fw,omitempty"`
 	Batterie  *float64 `json:"batterie,omitempty"`
 	ZuletztAt string   `json:"zuletzt_at,omitempty"`
-	// OTA-Fortschritt: wie viel der Sensor von der angebotenen Firmware schon geladen hat (0.1.145, Peter 2026-11-19)
+	// OTA-Fortschritt: wie viel der Sensor von der angebotenen Firmware schon geladen hat (0.1.145, 2026-11-19)
 	OtaProzent *int   `json:"ota_prozent,omitempty"`
 	OtaAt      string `json:"ota_at,omitempty"`
 	// Adresse, von der der Sensor beim Bordwächter angemeldet ist (aus der MQTT-Verbindung, für jede Geräteart) —
@@ -986,7 +986,7 @@ func (s *Sensorik) firmwareHolen(k *KaiClient) {
 // chipFamilie: Chip-Familie im Manifest. ESPHome vergleicht sie beim Update mit seiner eigenen (ESPHOME_VARIANT) —
 // ein ESP32-C3 sucht „ESP32-C3“; mit „ESP32“ fände er kein passendes Abbild und spielte nichts auf. Welche Familie eine
 // Platine hat, weiß KAI (ESPHOME_BOARDS[].chip) — der Bordwächter reicht sie ungeprüft durch, damit eine neue Platine
-// kein neues Bordgerät braucht (Peter 2026-11-25). Leer (ältere KAI) bleibt wie bisher „ESP32“.
+// kein neues Bordgerät braucht (2026-11-25). Leer (ältere KAI) bleibt wie bisher „ESP32“.
 func chipFamilie(c string) string {
 	if c = strings.TrimSpace(c); c != "" {
 		return c
@@ -1152,7 +1152,7 @@ func (a *App) sensorLoop() {
 
 // ── Steckdosen schalten (wie beim DALI-Licht) ──────────────────────────────────────────────────────
 //
-// Fertige Nachricht aus KAI (Peter 2026-11-25, gleiche Fassung wie das Durchreichen): beim Abholen kündigt der Bordwächter
+// Fertige Nachricht aus KAI (2026-11-25, gleiche Fassung wie das Durchreichen): beim Abholen kündigt der Bordwächter
 // „nachricht“ an; KAI schickt Schaltbefehle dann als Thema + Inhalt (Shelly: Switch.Set an <präfix>/rpc, ESPHome-Relais:
 // <präfix>/switch/<id>/command ON/OFF), der Bordwächter veröffentlicht sie nur — eine neue schaltbare Geräteart braucht so
 // nur KAI. Ein älteres KAI überhört die Ankündigung und schickt wie bisher Präfix + Kanal (Switch.Set baut dann das Gerät).
@@ -1288,7 +1288,7 @@ func (s *Sensorik) nachrichtSenden(b sensorBefehl, verbunden map[int]bool) senso
 
 // sensorBefehlLoop: fragt KAI im Halbsekundentakt nach Schaltbefehlen — nur, wenn es schaltbare Sensoren
 // gibt (sonst kein Leerlauf-Verkehr). Nach dem Schalten Quittung + frischen Stand sofort an KAI, statt
-// erst im 10-s-Takt (Peter 2026-11-16: „wie beim DALI, ganz schnell").
+// erst im 10-s-Takt (2026-11-16: „wie beim DALI, ganz schnell").
 func (a *App) sensorBefehlLoop() {
 	time.Sleep(30 * time.Second)
 	s := sensorik

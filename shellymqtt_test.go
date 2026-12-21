@@ -74,12 +74,12 @@ func TestMqttSteuerungKennwort(t *testing.T) {
 }
 
 func TestMqttSteuerungNurBordnetz(t *testing.T) {
-	for _, ip := range []string{"192.168.74.80", "10.0.8.18", "172.16.0.5"} {
+	for _, ip := range []string{"192.168.104.80", "10.0.1.18", "172.16.0.5"} {
 		if !istBordAdresse(ip) {
 			t.Errorf("%s sollte erlaubt sein", ip)
 		}
 	}
-	for _, ip := range []string{"8.8.8.8", "127.0.0.1", "", "kai-bsb.de", "192.168.74.80:80", "::1"} {
+	for _, ip := range []string{"8.8.8.8", "127.0.0.1", "", "kai.beispiel.de", "192.168.104.80:80", "::1"} {
 		if istBordAdresse(ip) {
 			t.Errorf("%s darf nicht erlaubt sein", ip)
 		}

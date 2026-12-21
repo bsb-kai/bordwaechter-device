@@ -1,6 +1,6 @@
 package main
 
-// Auslöser von Hand am Schiffsterminal (ab 0.1.181, Peter 2026-12-21). Nur Platzhalter-Adressen, nie ein echter Token.
+// Auslöser von Hand am Schiffsterminal (ab 0.1.181, 2026-12-21). Nur Platzhalter-Adressen, nie ein echter Token.
 
 import (
 	"encoding/json"
@@ -36,7 +36,7 @@ func gaHandLauf(t *testing.T) (*gaLauf, *int32, *string) {
 
 func TestGaHandAuftragAusKaiGenauEinmal(t *testing.T) {
 	l, aufrufe, adr := gaHandLauf(t)
-	auftraege := []gaHandAuftrag{{Ref: "hand-7-1", AusloeserID: 7, Von: "Bode, Peter · Schiffsterminal"}}
+	auftraege := []gaHandAuftrag{{Ref: "hand-7-1", AusloeserID: 7, Von: "Muster, Max · Schiffsterminal"}}
 	neu := l.neueAuftraege(auftraege)
 	if len(neu) != 1 {
 		t.Fatalf("Auftrag nicht übernommen: %+v", neu)
@@ -53,7 +53,7 @@ func TestGaHandAuftragAusKaiGenauEinmal(t *testing.T) {
 		t.Fatalf("Ergebnis fehlt im Puffer: %+v", l.puffer)
 	}
 	e := l.puffer[0]
-	if e.Ref != "hand-7-1" || e.Art != "hand" || e.Von != "Bode, Peter · Schiffsterminal" || e.Ergebnis != "ok" || e.Name != gaKN.Name {
+	if e.Ref != "hand-7-1" || e.Art != "hand" || e.Von != "Muster, Max · Schiffsterminal" || e.Ergebnis != "ok" || e.Name != gaKN.Name {
 		t.Fatalf("Ergebnis falsch: %+v", e)
 	}
 	// Sperrzeit neu gesetzt (eine GPS-Auslösung gleich danach wäre gesperrt)

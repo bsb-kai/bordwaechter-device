@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// Gleichlauf mit KAI: die Fälle stammen aus der Nachrechnung an den echten Fahrten der MS-LINDAU (02.–24.11.2026) und
+// Gleichlauf mit KAI: die Fälle stammen aus der Nachrechnung an den echten Fahrten der MS-BEISPIEL (02.–24.11.2026) und
 // sind in KAI gerechnet (server/test/fahrprofil.test.js). Das Gerät muss für jeden Fall dasselbe Urteil, dieselbe Zone,
 // dasselbe Soll-Tempo, dieselbe Verspätung, denselben Puffer und denselben Text der Kachel „Prognose“ liefern.
 func TestFahrprofilGleichlaufMitKAI(t *testing.T) {
@@ -119,7 +119,7 @@ func TestFahrprofilGleichlaufMitKAI(t *testing.T) {
 // Bundle mit einer Strecke FN → RO (gerade Linie, 12 km) für die Rechnung im Gerät.
 func testBundle(mitProfil bool) *Bundle {
 	b := &Bundle{HatBordbuch: true}
-	b.Ship.Name = "MS-LINDAU"
+	b.Ship.Name = "MS-BEISPIEL"
 	b.Thresholds.ToleranceKmh = 1.5
 	b.Thresholds.MaxKmh = 40
 	b.Thresholds.ProfilRampeM = 500
@@ -140,7 +140,7 @@ func posBei(kmAbStart, kmh float64, ts time.Time) Position {
 	return Position{Lat: 47.60, Lng: 9.40 + kmAbStart*0.013326, SpeedKmh: kmh, Valid: true, TS: ts, MittelKmh: kmh, MittelOK: true}
 }
 
-// Steg-Fix (Beobachtung MS-LINDAU 25.11.): 30 s nach der Soll-Abfahrt noch fest am Steg → keine Hochrechnung aus
+// Steg-Fix (Beobachtung MS-BEISPIEL 25.11.): 30 s nach der Soll-Abfahrt noch fest am Steg → keine Hochrechnung aus
 // dem Stillstand, sondern „Abfahrt fällig“ bzw. „überfällig seit N min“ — mit UND ohne Fahrprofil (älteres KAI).
 func TestStegKeineHochrechnung(t *testing.T) {
 	for _, mitProfil := range []bool{false, true} {

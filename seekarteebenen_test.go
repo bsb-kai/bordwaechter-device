@@ -64,7 +64,7 @@ func TestFlotteDurchreichen(t *testing.T) {
 			http.Error(w, "nein", 401)
 			return
 		}
-		_, _ = w.Write([]byte(`{"schiffe":[{"ship_id":2,"name":"MS-ANDERS","lat":47.6,"lng":9.4,"kurs":90,"kmh":20,"zeit":"2026-12-11T07:00:00Z"}],"stand":"2026-12-11T07:00:10Z"}`))
+		_, _ = w.Write([]byte(`{"schiffe":[{"ship_id":2,"name":"MS-BEISPIEL-7","lat":47.6,"lng":9.4,"kurs":90,"kmh":20,"zeit":"2026-12-11T07:00:00Z"}],"stand":"2026-12-11T07:00:10Z"}`))
 	}))
 	defer kai.Close()
 	a := &App{cfg: &Config{EdgeToken: "tok"}, kai: newKaiClient(kai.URL, "tok")}

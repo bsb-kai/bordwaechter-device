@@ -6,10 +6,10 @@
    "art": "shelly",
    "praefix": "kn1178-bar",
    "thema": "kn1178-bar/events/rpc",
-   "inhalt": "{\"src\":\"shellyhtg3\",\"method\":\"NotifyFullStatus\",\"params\":{\"ts\":1.7e9,\"temperature:0\":{\"id\":0,\"tC\":4.9},\"humidity:0\":{\"id\":0,\"rh\":61},\"devicepower:0\":{\"battery\":{\"V\":5.9,\"percent\":84}},\"wifi\":{\"sta_ip\":\"192.168.75.52\"}}}",
+   "inhalt": "{\"src\":\"shellyhtg3\",\"method\":\"NotifyFullStatus\",\"params\":{\"ts\":1.7e9,\"temperature:0\":{\"id\":0,\"tC\":4.9},\"humidity:0\":{\"id\":0,\"rh\":61},\"devicepower:0\":{\"battery\":{\"V\":5.9,\"percent\":84}},\"wifi\":{\"sta_ip\":\"192.168.103.52\"}}}",
    "erwartet": {
     "batterie": 84,
-    "ip": "192.168.75.52",
+    "ip": "192.168.103.52",
     "werte": [
      {
       "schluessel": "batterie",
@@ -367,9 +367,9 @@
    "art": "shelly",
    "praefix": "fn-ht",
    "thema": "fn-ht/status/wifi",
-   "inhalt": "{\"sta_ip\":\"192.168.62.156\",\"status\":\"got ip\",\"ssid\":\"BSB-Bord\",\"rssi\":-61}",
+   "inhalt": "{\"sta_ip\":\"192.168.101.156\",\"status\":\"got ip\",\"ssid\":\"Bord-WLAN\",\"rssi\":-61}",
    "erwartet": {
-    "ip": "192.168.62.156",
+    "ip": "192.168.101.156",
     "werte": []
    }
   },
@@ -761,12 +761,12 @@
    "art": "esphome",
    "praefix": "bw-buero00001",
    "thema": "bw-buero00001/text_sensor/ip/state",
-   "inhalt": "192.168.62.117",
+   "inhalt": "192.168.101.117",
    "erwartet": {
     "werte": [
      {
       "schluessel": "ip",
-      "wert": "192.168.62.117"
+      "wert": "192.168.101.117"
      }
     ]
    }
@@ -854,7 +854,7 @@
    }
   },
   {
-   "name": "Web-IO input/1 ON (MS-KONSTANZ)",
+   "name": "Web-IO input/1 ON (MS-BEISPIEL-2)",
    "art": "webio",
    "praefix": "BSBWEBIO000001",
    "thema": "BSBWEBIO000001/get/input/1",

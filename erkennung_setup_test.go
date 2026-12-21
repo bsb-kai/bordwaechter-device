@@ -7,8 +7,8 @@ import (
 )
 
 func TestRtspAusKamera(t *testing.T) {
-	got := rtspAusKamera("http://root:Ge%40heim@192.168.73.20/axis-cgi/mjpg/video.cgi", "", "")
-	want := "rtsp://root:Ge%40heim@192.168.73.20/axis-media/media.amp?resolution=1280x720&fps=5"
+	got := rtspAusKamera("http://root:Ge%40heim@192.168.105.20/axis-cgi/mjpg/video.cgi", "", "")
+	want := "rtsp://root:Ge%40heim@192.168.105.20/axis-media/media.amp?resolution=1280x720&fps=5"
 	if got != want {
 		t.Fatalf("got %s", got)
 	}

@@ -6,7 +6,7 @@ import (
 )
 
 func TestGateHafenUndSpeed(t *testing.T) {
-	// EINE Ruhe für Bild, Kamera-Alarm, Kurs und Totmann (Peter 2026-12-03)
+	// EINE Ruhe für Bild, Kamera-Alarm, Kurs und Totmann (2026-12-03)
 	sw := schalter{RuheHafen: true, RuheMinKmh: 5}
 	h := []Hafen{{Name: "Friedrichshafen", Lat: 47.65, Lng: 9.48, RadiusM: 300}}
 	var g gateState

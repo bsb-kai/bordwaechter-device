@@ -1,6 +1,6 @@
 package main
 
-// Fahrprofil je Schiff und Strecke (ab 0.1.151, Peter 2026-11-25, Beobachtung an Bord der MS-LINDAU im Ersatzverkehr
+// Fahrprofil je Schiff und Strecke (ab 0.1.151, 2026-11-25, Beobachtung an Bord der MS-BEISPIEL im Ersatzverkehr
 // Friedrichshafen ↔ Romanshorn): eine Fahrt hat drei Teile — Hafenausfahrt (vom Steg, bis das Schiff Reisetempo
 // erreicht) · freie Strecke · Hafeneinfahrt (ab dem Punkt, an dem es vor dem Ziel das Tempo zurücknimmt). Bisher wurde
 // mit voller Fahrt bis zum Stillstand gerechnet; in der ersten Minute nach dem Ablegen lag die Prognose dadurch im
@@ -293,8 +293,8 @@ func prognoseAnzeige(verdict string, buf float64, bufOK bool, ueberMin float64, 
 	}
 }
 
-// ---- Ankunft abwarten (ab 0.1.152, Peter 2026-11-25) --------------------------------------------------------------------
-// Echte Fahrt der MS-LINDAU am 24.11. (11:20 Friedrichshafen → Romanshorn, Soll-Ankunft 12:06, angelegt 12:10): bisher
+// ---- Ankunft abwarten (ab 0.1.152, 2026-11-25) --------------------------------------------------------------------
+// Echte Fahrt der MS-BEISPIEL am 24.11. (11:20 Friedrichshafen → Romanshorn, Soll-Ankunft 12:06, angelegt 12:10): bisher
 // entschied allein die Uhr, welche Fahrt gilt — ab der Soll-Ankunft zeigte der Pilot schon die nächste Abfahrt, obwohl
 // das Schiff noch einfuhr. Jetzt bleibt eine Fahrt nach ihrer Soll-Ankunft die laufende, solange das Schiff laut frischer
 // Position nicht angekommen ist (Reststrecke ≤ Ankunftsradius und ≤ 2 km/h, wie „Am Ziel“). Einmal angekommen bleibt

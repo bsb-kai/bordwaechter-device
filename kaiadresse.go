@@ -1,7 +1,7 @@
 package main
 
-// KAI-Adresse aus der Ferne umstellen (ab KAI-Bordgerät 0.1.179; Peter 2026-12-19: die Testumgebung zieht von
-// https://kai-bsb.de/test auf https://kai-test.de — die Geräte sollen umziehen, ohne dass jemand an Bord/vor Ort ist).
+// KAI-Adresse aus der Ferne umstellen (ab KAI-Bordgerät 0.1.179; 2026-12-19: die Testumgebung zieht von
+// https://kai.beispiel.de/test auf https://kai-test.beispiel.de — die Geräte sollen umziehen, ohne dass jemand an Bord/vor Ort ist).
 // Gilt für alle Rollen (Bordwächter, Bildschirm, Bordmusik, Anzeigerwächter).
 // KAI setzt unter Monitoring → Schiffe & Landestellen → Gerät → „KAI-Adresse“ eine neue Adresse; die Herzschlag-Antwort
 // trägt sie (`kai_adresse_neu` + Stempel `kai_adresse_neu_at`). Regel (gleich gebaut wie im KAI-Kiosk, kaiadresse.go dort):

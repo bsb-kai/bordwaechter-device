@@ -1,6 +1,6 @@
 package main
 
-// AirPlay-Empfänger aus KAI (Festlegung 2026-11-12, Konzept/Klick-Dummy mit Peter abgestimmt):
+// AirPlay-Empfänger aus KAI (Festlegung 2026-11-12, Konzept/Klick-Dummy mit abgestimmt):
 //   - Rolle Bildschirm  → Bild spiegeln über uxplay
 //   - Rolle Bordmusik   → Ton vom iPad über shairport-sync
 // Aus KAI kommt nur, OB der Empfänger läuft, OB eine PIN nötig ist und wie er HEISST (Schiff + Rolle).
@@ -11,7 +11,7 @@ package main
 // installiert das Gerät selbst, niemand tippt an Bord etwas). Anwenden (beim Start + nach jedem
 // Config-Abgleich): den Empfänger starten/stoppen, mit Name und PIN. Der Stand reist mit dem Herzschlag.
 //
-// Ab 0.1.135 (Klick-Dummy „Medienplayer-Bedienung v4“, Peter 2026-11-16): der Empfänger läuft nur noch, solange in
+// Ab 0.1.135 (Klick-Dummy „Medienplayer-Bedienung v4“, 2026-11-16): der Empfänger läuft nur noch, solange in
 // KAI (Medienplayer bzw. Schiffsterminal) AirPlay als QUELLE gewählt ist — „erlaubt“ allein reicht nicht mehr. KAI
 // meldet den Soll-Zustand mit Herzschlag und Auftrags-Nachfrage (airplay_soll + airplay_bis). Ende nur über die
 // beim Einschalten gewählte Dauer, „AirPlay beenden“ oder „Zurück zum Zeitplan“ — kein stiller Rückfall ohne
@@ -20,16 +20,16 @@ package main
 // (er gilt nicht ewig weiter); „Zurück zum Zeitplan“/„AirPlay beenden“ an Bord OHNE Verbindung zu KAI schaltet
 // den Empfänger hier aus, bis KAI neu steuert (andere Steuerung oder AirPlay nicht mehr gewählt).
 //
-// ⚠️ AUF ECHTER HARDWARE ZU PRÜFEN/ABSTIMMEN (wie damals Frigate auf der MS-Lindau):
+// ⚠️ AUF ECHTER HARDWARE ZU PRÜFEN/ABSTIMMEN (wie damals Frigate auf der MS-Beispiel):
 //   (1) Bild-Übergabe: uxplay muss sich vor den Kiosk-Browser legen, wenn ein iPad verbindet, und ihn
 //       danach wieder freigeben. Die Display-Umgebung (Wayland/X) hängt am Geräte-Image.
-//   (2) PIN beim Bildschirm: uxplay zeigt eine PIN NICHT am Schirm, sondern nur in seinem Protokoll (Peter 2026-12-07,
+//   (2) PIN beim Bildschirm: uxplay zeigt eine PIN NICHT am Schirm, sondern nur in seinem Protokoll (2026-12-07,
 //       Friedrichshafen: „PIN würde angezeigt, steht aber nichts auf dem Bildschirm“). Ab 0.1.165 bekommt uxplay die feste
 //       vierstellige PIN aus KAI (`-pin nnnn`, uxplay ab 1.67); KAI zeigt sie dort, wo AirPlay eingeschaltet wird. Bei der
 //       Bordmusik ist die PIN ein Passwort (shairport-sync).
 //   (4) Ab 0.1.165: uxplay im Vollbild (`-fs`, vorher nur ein kleines Fenster) mit höchstens 30 Bildern/s und der
 //       Auflösung des angeschlossenen Monitors (`-s BxH`, höchstens 1920×1080, hochkant gedreht = vertauscht) — das iPhone
-//       schickt sein Bild dann passend statt 1920×1080 in ein kleines Fenster zu skalieren (Peter: „sehr stark verpixelt“); die Bordmusik
+//       schickt sein Bild dann passend statt 1920×1080 in ein kleines Fenster zu skalieren (Vorgabe: „sehr stark verpixelt“); die Bordmusik
 //       spielt AirPlay mit der Lautstärke aus KAI (airplay_vol, Zeitplan/Regler, nie über der Obergrenze) — das iPhone
 //       regelt nur darunter. Vorher stand der Ausgang während AirPlay auf 100 %.
 //   (3) Ton bei der Bordmusik: shairport-sync muss denselben Ausgang wie die geplante Bordmusik nutzen

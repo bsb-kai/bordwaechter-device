@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// Der Sensor-Empfänger hinterlässt für JEDE nicht angenommene Verbindung eine Spur im Geräteprotokoll (Peter 2026-11-19:
+// Der Sensor-Empfänger hinterlässt für JEDE nicht angenommene Verbindung eine Spur im Geräteprotokoll (2026-11-19:
 // ein ESP war im WLAN, Port 1883 war erreichbar, im Protokoll stand nichts) — gedrosselt je Gerät und Grund.
 
 func protokollZeilen() []string {

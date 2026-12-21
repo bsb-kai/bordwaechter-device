@@ -16,11 +16,11 @@ import (
 func TestAdresseRegel(t *testing.T) {
 	t0 := time.Date(2026, 12, 19, 10, 0, 0, 0, time.UTC)
 	st := &kaiAdresseStand{}
-	alt, neu := "https://kai-bsb.de/test", "https://kai-test.de"
+	alt, neu := "https://kai.beispiel.de/test", "https://kai-test.beispiel.de"
 	if !adresseSollVersuchen(st, alt, neu, "s1", t0) || adresseSollVersuchen(st, neu+"/", neu, "s1", t0) {
 		t.Fatal("Vorgabe-Erkennung falsch")
 	}
-	if adresseSollVersuchen(st, alt, "http://kai-test.de", "s1", t0) {
+	if adresseSollVersuchen(st, alt, "http://kai-test.beispiel.de", "s1", t0) {
 		t.Fatal("http außer localhost nicht erlaubt")
 	}
 	adressePingFehler(st, neu, t0)
@@ -74,7 +74,7 @@ func TestAdresseAblaufBordgeraet(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	alt := "https://kai-bsb.de/test"
+	alt := "https://kai.beispiel.de/test"
 	cfg := defaultConfig()
 	cfg.KaiBaseURL, cfg.EdgeToken, cfg.Rolle = alt, "tok", "bildschirm"
 	a := &App{cfg: cfg, kai: newKaiClient(alt, "tok")}

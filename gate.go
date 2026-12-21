@@ -18,7 +18,7 @@ type gateState struct {
 
 type gateResult struct {
 	hafen string
-	ruhe  string // Grund der Ruhe ("" = scharf) — EINE Regel für Bild, Kamera-Alarm, Kurs und Totmann (Peter 2026-12-03)
+	ruhe  string // Grund der Ruhe ("" = scharf) — EINE Regel für Bild, Kamera-Alarm, Kurs und Totmann (2026-12-03)
 }
 
 func (g *gateState) update(sw schalter, haefen []Hafen, pos Position, posFresh bool) gateResult {

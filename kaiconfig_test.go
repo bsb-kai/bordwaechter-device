@@ -8,7 +8,7 @@ func TestMischeKaiConfig(t *testing.T) {
 	c.KaiBaseURL = "https://kai.example"
 	c.EdgeToken = "geheim"
 	c.Network.Mode = "static"
-	c.Network.Address = "192.168.62.159/24"
+	c.Network.Address = "192.168.101.159/24"
 	c.Hostname = "bordgeraet-kn"
 	c.Camera.SnapshotURL = "http://kamera/bild"
 	kai := map[string]any{
@@ -32,7 +32,7 @@ func TestMischeKaiConfig(t *testing.T) {
 	if n.DisplayRotate != "left" {
 		t.Fatal("Drehung nicht übernommen")
 	}
-	if n.Network.Mode != "static" || n.Network.Address != "192.168.62.159/24" {
+	if n.Network.Mode != "static" || n.Network.Address != "192.168.101.159/24" {
 		t.Fatal("Netzwerk darf nie aus KAI kommen")
 	}
 	if n.Hostname != "bordgeraet-kn" {
@@ -48,17 +48,17 @@ func TestMischeKaiConfig(t *testing.T) {
 
 func TestKonfigSeiteGesperrtWennAusKai(t *testing.T) {
 	cur := defaultConfig()
-	cur.EdgeToken, cur.KaiConfigRev, cur.KaiBaseURL = "tok", 3, "https://kai-bsb.de/test"
+	cur.EdgeToken, cur.KaiConfigRev, cur.KaiBaseURL = "tok", 3, "https://kai.beispiel.de/test"
 	cur.GPS.Host, cur.SIFA.DeadmanSec = "192.168.2.1", 30
 	neu := *cur
-	neu.GPS.Host, neu.SIFA.DeadmanSec, neu.KaiBaseURL, neu.DisplayToken = "10.0.0.9", 5, "https://kai-bsb.de", "anz"
+	neu.GPS.Host, neu.SIFA.DeadmanSec, neu.KaiBaseURL, neu.DisplayToken = "10.0.0.9", 5, "https://kai.beispiel.de", "anz"
 	neu.Network.Mode = "static"
 	neu.Hostname = "neuer-name"
 	c, gesperrt := sperreAusKai(cur, neu)
 	if !gesperrt || c.GPS.Host != "192.168.2.1" || c.SIFA.DeadmanSec != 30 {
 		t.Fatalf("Einstellungen aus KAI dürfen am Gerät nicht änderbar sein: %v %s %d", gesperrt, c.GPS.Host, c.SIFA.DeadmanSec)
 	}
-	if c.KaiBaseURL != "https://kai-bsb.de" || c.Network.Mode != "static" || c.Hostname != "neuer-name" {
+	if c.KaiBaseURL != "https://kai.beispiel.de" || c.Network.Mode != "static" || c.Hostname != "neuer-name" {
 		t.Fatalf("KAI-Adresse, Netzwerk und Hostname bleiben am Gerät änderbar: %+v", c)
 	}
 	if c.DisplayToken == "anz" {
@@ -76,7 +76,7 @@ func TestMedienRolleBleibtBeimSpeichern(t *testing.T) {
 	cur := defaultConfig()
 	cur.EdgeToken, cur.Rolle, cur.MedienPfad = "tok", "audio", "kiosk/medien/6?token=x"
 	neu := *defaultConfig()
-	neu.KaiBaseURL = "https://kai-bsb.de/test"
+	neu.KaiBaseURL = "https://kai.beispiel.de/test"
 	neu.Hostname = "audio-graf-zeppelin"
 	c, gesperrt := sperreAusKai(cur, neu)
 	if !gesperrt || c.Rolle != "audio" || c.MedienPfad == "" || c.EdgeToken != "tok" {

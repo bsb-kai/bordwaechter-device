@@ -11,14 +11,14 @@ import (
 )
 
 func TestMedienStartZiel(t *testing.T) {
-	if medienStartZiel(&Config{KaiBaseURL: "https://kai-bsb.de/test"}) != "" {
+	if medienStartZiel(&Config{KaiBaseURL: "https://kai.beispiel.de/test"}) != "" {
 		t.Error("Bordwächter öffnet keine Abspielseite")
 	}
-	got := medienStartZiel(&Config{KaiBaseURL: "https://kai-bsb.de/test", Rolle: "bildschirm", MedienPfad: "kiosk/medien/3?token=a"})
-	if got != "https://kai-bsb.de/test/kiosk/medien/3?token=a" {
+	got := medienStartZiel(&Config{KaiBaseURL: "https://kai.beispiel.de/test", Rolle: "bildschirm", MedienPfad: "kiosk/medien/3?token=a"})
+	if got != "https://kai.beispiel.de/test/kiosk/medien/3?token=a" {
 		t.Errorf("Abspielseite falsch: %s", got)
 	}
-	if kaiHerkunft("https://kai-bsb.de/test/") != "https://kai-bsb.de" {
+	if kaiHerkunft("https://kai.beispiel.de/test/") != "https://kai.beispiel.de" {
 		t.Error("Herkunft für die Chromium-Freigabe")
 	}
 	if rolleFuerKai("") != "bordwaechter" || rolleFuerKai("audio") != "audio" {
@@ -88,7 +88,7 @@ func TestHerzschlagUebernimmtAbspielseiteUndBordwaechter(t *testing.T) {
 }
 
 func TestBordmusikArgs(t *testing.T) {
-	a := bordmusikArgs("https://kai-bsb.de/test/kiosk/medien/6?token=x", "/home/pi/.config/bordwaechter-bordmusik")
+	a := bordmusikArgs("https://kai.beispiel.de/test/kiosk/medien/6?token=x", "/home/pi/.config/bordwaechter-bordmusik")
 	hat := func(s string) bool {
 		for _, x := range a {
 			if x == s {
@@ -97,7 +97,7 @@ func TestBordmusikArgs(t *testing.T) {
 		}
 		return false
 	}
-	if !hat("--headless=new") || !hat("--autoplay-policy=no-user-gesture-required") || a[len(a)-1] != "https://kai-bsb.de/test/kiosk/medien/6?token=x" {
+	if !hat("--headless=new") || !hat("--autoplay-policy=no-user-gesture-required") || a[len(a)-1] != "https://kai.beispiel.de/test/kiosk/medien/6?token=x" {
 		t.Fatalf("Bordmusik ohne Monitor braucht unsichtbaren Browser mit Autoplay und die Abspielseite zuletzt: %v", a)
 	}
 }
@@ -133,7 +133,7 @@ Video
 	}
 }
 
-// Selbstprüfung Bordmusik (0.1.136): Browser lief, Abspielseite meldete sich nie (MS-ÜBERLINGEN, MS-GRAF ZEPPELIN).
+// Selbstprüfung Bordmusik (0.1.136): Browser lief, Abspielseite meldete sich nie (MS-BEISPIEL-4, MS-BEISPIEL-3).
 func TestBordmusikWachhund(t *testing.T) {
 	t0 := time.Date(2026, 11, 17, 9, 0, 0, 0, time.UTC)
 	if bordmusikHaengt(true, t0, time.Time{}, true, t0.Add(60*time.Second)) {

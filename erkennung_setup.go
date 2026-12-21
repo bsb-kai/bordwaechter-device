@@ -1,7 +1,7 @@
 package main
 
 // Objekterkennung aus KAI einrichten (Befehl "detect_setup"): Treiber des AI HAT+ (Hailo-8L), Docker
-// und Frigate installiert das Gerät selbst — niemand muss an Bord etwas eintippen (Peter 2026-11-02,
+// und Frigate installiert das Gerät selbst — niemand muss an Bord etwas eintippen (2026-11-02,
 // „20 Geräte, einfache Installation von KAI aus“). Die Kamera-Adresse samt Zugang kommt aus den
 // Kamera-Einstellungen in KAI (camera.stream_url/snapshot_url), daraus wird der RTSP-Stream gebildet.
 //
@@ -176,7 +176,7 @@ cameras:
 
 // Frigate-Version fest (nicht „stable“): die Hailo-Bibliothek im Image muss zum Treiber am Gerät passen.
 // Frigate 0.17/0.18 bringen HailoRT 4.21.0 mit; Raspberry Pi OS liefert mit hailo-all einen neueren Treiber
-// (MS-Lindau 2026-11-02: 4.23.0 → Frigate stürzte mit HAILO_INVALID_DRIVER_VERSION ab). Weicht der Treiber ab,
+// (MS-Beispiel 2026-11-02: 4.23.0 → Frigate stürzte mit HAILO_INVALID_DRIVER_VERSION ab). Weicht der Treiber ab,
 // baut das Gerät ein eigenes Image mit der passenden HailoRT-Version (Builds von frigate-nvr/hailort).
 const frigateBasis = "ghcr.io/blakeblackshear/frigate:0.18.2"
 const frigateHailoRT = "4.21.0"
@@ -235,7 +235,7 @@ func schreibeFrigate(cfg *Config) (bool, error) {
 	p := filepath.Join(frigateDir, "config", "config.yml")
 	// ⚠️ Frigate schreibt config.yml beim Start selbst um (Versions-Migration). Verglichen wird deshalb mit
 	// einer eigenen Kopie dessen, was WIR zuletzt geschrieben haben — sonst galt die Datei alle 5 Minuten
-	// als geändert und Frigate startete jedes Mal neu (MS-Lindau 2026-11-02).
+	// als geändert und Frigate startete jedes Mal neu (MS-Beispiel 2026-11-02).
 	merk := filepath.Join(frigateDir, "kai-config.yml")
 	alt, _ := os.ReadFile(merk)
 	if _, err := os.Stat(p); err == nil && string(alt) == neu {

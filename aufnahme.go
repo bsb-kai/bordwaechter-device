@@ -1,6 +1,6 @@
 package main
 
-// Aufzeichnung auf Knopfdruck (ab 0.1.162; Peter 2026-12-03, Idee eines Schiffsführers — Papier „Bordwächter: Kamera, SIFA und
+// Aufzeichnung auf Knopfdruck (ab 0.1.162; 2026-12-03, Idee eines Schiffsführers — Papier „Bordwächter: Kamera, SIFA und
 // Seekarte“, Klick-Dummy https://claude.ai/artifact/HqYFmrXhjMcakZaEaJo5kM).
 //
 // Festgelegt: Auslöser = Knopf auf der Seekarte und/oder Taster am Steuerstand, je in KAI getrennt einschaltbar, Vorgabe beide AUS
@@ -12,7 +12,7 @@ package main
 //   - Ringspeicher: Solange ein Auslöser eingeschaltet ist und eine Kamera-Adresse in KAI steht, schneidet ffmpeg den kleinen
 //     RTSP-Strom der AXIS ohne Umrechnen (-c copy, -an) in 10-s-Stücke (MPEG-TS) in den Arbeitsspeicher (/dev/shm, schont die
 //     SD-Karte). Gehalten wird nur, was der Vorlauf braucht (ringHaltenFuer: Vorlauf + ein Stück + Zuschnitt-Puffer, bei 30 s
-//     Vorlauf 47 s; ab 0.1.164 — vorher eine Stunde, Peter 04.12.: „30 sec“). Ohne Auslöser läuft NICHTS mit und der Ringspeicher
+//     Vorlauf 47 s; ab 0.1.164 — vorher eine Stunde, 04.12.: „30 sec“). Ohne Auslöser läuft NICHTS mit und der Ringspeicher
 //     wird geleert.
 //   - Knopf: merkt sich Zeitpunkt, Position und Auslöser; Ende = Druck + 2 Min., jeder weitere Druck +2 Min. bis höchstens
 //     Druck + 10 Min. Danach werden die Stücke von [Druck − Vorlauf, Ende] zu einer MP4 (+faststart) zusammengesetzt.
@@ -191,7 +191,7 @@ func (l *aufnahmeLauf) kannVerlaengern(e aufnahmeEinst) bool {
 	return l.Ende.Before(l.Knopf.Add(e.Max))
 }
 
-// stoppen: „Stopp“ während der Aufnahme (Peter 2026-12-04: „Stop, wenn ich meine Aufzeichnung vorher stoppen möchte“) — das Ende
+// stoppen: „Stopp“ während der Aufnahme (2026-12-04: „Stop, wenn ich meine Aufzeichnung vorher stoppen möchte“) — das Ende
 // rückt auf jetzt, danach läuft derselbe Ablauf wie nach Ablauf der Zeit: zusammensetzen, speichern, an KAI senden. Gespeichert
 // wird ab dem Vorlauf. true, wenn das Ende dadurch früher liegt. Rein, testbar.
 func (l *aufnahmeLauf) stoppen(jetzt time.Time) bool {
@@ -251,7 +251,7 @@ type ringStueckT struct {
 	Bytes int64
 }
 
-// ringHaltenFuer: so lange bleibt Kamerabild im Ringspeicher — nur, was der Vorlauf braucht (Peter 04.12.: „30 sec“; bis 0.1.163
+// ringHaltenFuer: so lange bleibt Kamerabild im Ringspeicher — nur, was der Vorlauf braucht (04.12.: „30 sec“; bis 0.1.163
 // hielt das Gerät eine Stunde). Das Stück, in dem der Vorlauf beginnt, wird ganz gebraucht (ffmpeg schneidet an Schlüsselbildern,
 // ein Stück ist 10 s oder etwas länger), dazu der Zuschnitt-Puffer. Bei 30 s Vorlauf also 47 s. Rein, testbar.
 func ringHaltenFuer(vorlauf time.Duration) time.Duration {
@@ -1010,7 +1010,7 @@ func (a *App) handleAufnahme(w http.ResponseWriter, r *http.Request) {
 // ---------- Schiffsterminal (KAI-Kiosk im Schiffsnetz, ab 0.1.168) ----------
 
 // handleBordAufnahme: GET/POST /api/bord/aufnahme?token=<bord_token>[&aktion=start|plus|stopp|verwerfen] — dieselben Aktionen und
-// derselbe Stand wie der Knopf auf der Seekarte am Monitor, für die KAI-Seekarte am Schiffsterminal (Peter 2026-12-08: „es sollte
+// derselbe Stand wie der Knopf auf der Seekarte am Monitor, für die KAI-Seekarte am Schiffsterminal (2026-12-08: „es sollte
 // nicht einer, der an Land das Ding bedient, einfach etwas aufzeichnen können“). Aufgerufen NUR vom KAI-Kiosk an Bord (der die
 // KAI-Seite auf localhost bedient); KAI selbst hat keinen Weg hierher. Schlüssel = Lese-Schlüssel aus dem Herzschlag (bord_token).
 // Nur am Bordwächter und nur, wenn der Knopf-Auslöser in KAI eingeschaltet ist (sonst 403, Stand lesen bleibt erlaubt).

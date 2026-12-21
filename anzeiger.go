@@ -1,6 +1,6 @@
 package main
 
-// Rolle Anzeigerwächter (Peter 2026-11-22): EIN zentrales KAI-Bordgerät im Firmennetz, das die Zielanzeiger und Sprachboxen
+// Rolle Anzeigerwächter (2026-11-22): EIN zentrales KAI-Bordgerät im Firmennetz, das die Zielanzeiger und Sprachboxen
 // (Asset Manager in KAI, z. B. IB-ZIEL-V1 / IB-TTS-V1) laufend anpingt und ihnen die Telegramme aus KAI weiterreicht.
 // Keine eigene Software: dieselbe Gerätesoftware wie Bordwächter/Bildschirm/Bordmusik, die Rolle kommt aus KAI (Kopplung +
 // Herzschlag). Die Verbindung baut immer das GERÄT zu KAI auf (nur ausgehend) — KAI spricht nie ins Firmennetz.

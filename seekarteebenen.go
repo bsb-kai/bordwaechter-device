@@ -1,6 +1,6 @@
 package main
 
-// Ebenen der Seekarte am Steuerstand (ab 0.1.174, Peter 2026-12-11):
+// Ebenen der Seekarte am Steuerstand (ab 0.1.174, 2026-12-11):
 //   • Planquadrate (Kantonspolizei Thurgau, CC BY 4.0) und Seezeichen (OpenStreetMap, ODbL) kommen mit dem Streckennetz aus KAI
 //     (GET /api/edge/network, Feld „seekarte“), werden mit network.json gespeichert und sind damit ohne Netz da. Die Seite holt sie über
 //     /api/seekarte/ebenen; das Planquadrat, in dem das Schiff gerade ist, rechnet das Gerät selbst und meldet es in /api/display.

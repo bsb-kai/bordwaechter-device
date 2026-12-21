@@ -63,8 +63,8 @@ func TestAnstossUeberlebtNeustart(t *testing.T) {
 func TestEsphomeIPAusVerbindung(t *testing.T) {
 	s := neueSensorik()
 	s.defs[9] = &sensorDef{ID: 9, Art: "esphome", User: "bw-buero00001", Praefix: "bw-buero00001"}
-	s.eingang(mqttZugang{SensorID: 9, Praefix: "bw-buero00001", IP: "192.168.62.117"}, "bw-buero00001/sensor/buero00001/state", []byte("23.5"))
-	if st := s.status[9]; st == nil || st.IP != "192.168.62.117" {
+	s.eingang(mqttZugang{SensorID: 9, Praefix: "bw-buero00001", IP: "192.168.101.117"}, "bw-buero00001/sensor/buero00001/state", []byte("23.5"))
+	if st := s.status[9]; st == nil || st.IP != "192.168.101.117" {
 		t.Fatalf("IP nicht übernommen: %+v", st)
 	}
 	// Shelly: nicht aus der Verbindung (meldet sie selbst)

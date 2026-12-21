@@ -1,7 +1,7 @@
 package main
 
-// Gerät per MAC wiederfinden (ab KAI-Bordgerät 0.1.177, Peter 2026-12-16). Anlass: der Marstek-Speicher „Friedrichshafen
-// Werft Serverraum“ (Bordwächter Friedrichshafen) bekam per DHCP eine neue Adresse (192.168.62.194 → .178), KAI meldete
+// Gerät per MAC wiederfinden (ab KAI-Bordgerät 0.1.177, 2026-12-16). Anlass: der Marstek-Speicher „Friedrichshafen
+// Werft Serverraum“ (Bordwächter Friedrichshafen) bekam per DHCP eine neue Adresse (192.168.101.194 → .178), KAI meldete
 // „no route to host“. Allgemeiner Baustein — Marstek nutzt ihn als erster (marstek.go), weitere Nutzer s. CLAUDE.md.
 //
 //   • Ist zu einem Ziel (Adresse + MAC) die Adresse nicht erreichbar, sucht das Gerät die MAC in der eigenen ARP-Tabelle

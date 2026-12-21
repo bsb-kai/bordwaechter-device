@@ -1,6 +1,6 @@
 package main
 
-// Bordmusik ohne Monitor (2026-10-26, live MS-Lindau): ein Audio-Player hängt an der ELA-Anlage, meist ohne
+// Bordmusik ohne Monitor (2026-10-26, live MS-Beispiel): ein Audio-Player hängt an der ELA-Anlage, meist ohne
 // Bildschirm. Der Anzeige-Autostart greift aber nur mit Monitor — ohne ihn spielte das Gerät nichts. Hier
 // startet der Dienst die Abspielseite aus KAI deshalb selbst in einem unsichtbaren Chromium (headless) als
 // Desktop-Nutzer, mit Ton über PipeWire/ALSA, und hält ihn am Laufen. Hängt doch ein Monitor dran, übernimmt
@@ -24,7 +24,7 @@ var (
 	bmZiel string
 	bmAn   bool // Prozess läuft (vom Wait-Goroutine zurückgesetzt)
 
-	// Selbstprüfung (0.1.136, live MS-ÜBERLINGEN + MS-GRAF ZEPPELIN 2026-11-17): der Browser in der
+	// Selbstprüfung (0.1.136, live MS-BEISPIEL-4 + MS-BEISPIEL-3 2026-11-17): der Browser in der
 	// Desktop-Sitzung lief, die Abspielseite rief aber KAI nie auf — ohne Monitor auf manchen Geräten.
 	bmStart    time.Time // wann der jetzige Browser gestartet wurde
 	bmModus    string    // "sitzung" | "unsichtbar" — so läuft der jetzige Browser
@@ -37,7 +37,7 @@ var (
 var bmFrischesProfil bool
 
 // profilEntsperren: Chromium sperrt sein Profil mit Rechnername+Prozessnummer (SingletonLock). Ändert KAI beim
-// Koppeln den Rechnernamen (z. B. auf BSBPC000240), hält Chromium das Profil danach für „auf einem anderen Computer
+// Koppeln den Rechnernamen (z. B. auf BEISPIEL-PC-1), hält Chromium das Profil danach für „auf einem anderen Computer
 // in Benutzung“ und startet nicht — ohne Monitor sieht niemand die Rückfrage. Vor dem Start ist kein eigener Browser
 // mehr am Laufen (bordmusikStop), die Sperre also immer veraltet.
 func profilEntsperren(profil string) {
@@ -113,7 +113,7 @@ func bordmusikArgsSitzung(ziel, profil string) []string {
 }
 
 // anzeigeNachholen: Bildschirm mit Monitor, Anzeige eingerichtet, aber kein Browser (eingerichtet wird ohne Neustart,
-// der Autostart greift erst beim nächsten Hochfahren — MS-Lindau 2026-10-26): Kiosk in der laufenden Sitzung starten.
+// der Autostart greift erst beim nächsten Hochfahren — MS-Beispiel 2026-10-26): Kiosk in der laufenden Sitzung starten.
 var anzeigeVersucht time.Time
 
 func anzeigeNachholen(cfg *Config) {

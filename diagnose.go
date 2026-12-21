@@ -1,7 +1,7 @@
 package main
 
 // Diagnose aus KAI (Befehl "diagnose"): ein FESTER Satz Prüfungen am Gerät — was man sonst per SSH
-// nachsehen müsste (Peter 2026-11-02, „dann bräuchte niemand mehr SSH“). Bewusst keine beliebigen
+// nachsehen müsste (2026-11-02, „dann bräuchte niemand mehr SSH“). Bewusst keine beliebigen
 // Befehle aus KAI: wer KAI bedienen kann, soll nicht beliebig auf dem Gerät ausführen können.
 // Das Ergebnis geht an KAI (POST /api/edge/diagnose) und steht dort beim Gerät.
 

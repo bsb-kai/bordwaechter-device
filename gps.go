@@ -102,7 +102,7 @@ func (t *TeltonikaGPS) Read() (Position, error) {
 }
 
 // Fix-Alter (ab 0.1.142): Der Teltonika hält die letzte Koordinate in seinen Registern, auch wenn er seit Tagen
-// keinen Fix mehr hat (Prüfung 18.11.2026: KS-CONSTANZE seit 13.11., MS-SCHWABEN seit 12.11. — die Schwaben fuhr am
+// keinen Fix mehr hat (Prüfung 18.11.2026: KS-BEISPIEL seit 13.11., MS-BEISPIEL-5 seit 12.11. — die Schwaben fuhr am
 // 14.11. laut Logmap 39 km, in KAI stand sie den ganzen Tag still). Deshalb die Fix-Zeit (Register 147,
 // „JJJJ-MM-TT hh:mm:ss“, UTC) gegen die Uhr des Routers (Register 378, „JJJJ-MM-TTThh:mm:ss+0000“) prüfen — beide
 // kommen vom Router, die Uhr des Pi spielt keine Rolle. Älter als gpsFixMaxAlter → keine Position (wie ein Lesefehler:

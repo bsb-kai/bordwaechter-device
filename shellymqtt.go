@@ -1,6 +1,6 @@
 package main
 
-// „MQTT-Steuerung einschalten“ (KAI-Bordgerät 0.1.138, Peter 2026-11-17 „Weg 2“): ohne die MQTT-Steuerung meldet ein Shelly
+// „MQTT-Steuerung einschalten“ (KAI-Bordgerät 0.1.138, 2026-11-17 „Weg 2“): ohne die MQTT-Steuerung meldet ein Shelly
 // zwar seine Werte, nimmt aber keine Schaltbefehle (Switch.Set über <praefix>/rpc) an. KAI schickt dafür einen Gerätebefehl
 // mit der IP eines in KAI eingetragenen Shelly; der Bordwächter ruft dort im Schiffsnetz MQTT.SetConfig mit enable_rpc +
 // enable_control auf und auf Wunsch Shelly.Reboot. Ziel ist nur eine private Adresse — die IP kommt aus KAI, nicht frei.

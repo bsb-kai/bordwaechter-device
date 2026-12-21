@@ -1,6 +1,6 @@
 package main
 
-// GPS-Auslöser für fremde Abspielsysteme (Peter 2026-12-14, ab KAI-Bordgerät 0.1.176).
+// GPS-Auslöser für fremde Abspielsysteme (2026-12-14, ab KAI-Bordgerät 0.1.176).
 //
 // KAI pflegt je Schiff beliebig viele Auslöser (Administration → Monitoring → GPS-Auslöser): Punkt + Radius, hinein|hinaus,
 // eine Adresse, Sperrzeit. Der Bordwächter holt sie über POST /api/edge/gps-ausloeser (mit Stand, nur bei Änderung neu),
@@ -18,7 +18,7 @@ package main
 //   • Sperrzeit je Auslöser (in ausloeser/sperre.json, übersteht Neustart).
 // ⚠️ Die Adresse trägt einen Zugangs-Token — im Protokoll nur gaMaskiere() (dieselbe Regel wie maskiereAdresse in KAI).
 //
-// Von Hand (ab 0.1.181, Peter 2026-12-21, Klick-Dummy „Auslöser am Schiffsterminal“): der Schiffsführer drückt am Schiffsterminal
+// Von Hand (ab 0.1.181, 2026-12-21, Klick-Dummy „Auslöser am Schiffsterminal“): der Schiffsführer drückt am Schiffsterminal
 // einen Knopf. Mit Netz legt KAI einen Auftrag an, den dieses Gerät beim Melden abholt (`kann: ["hand"]` → `ausloesen`); ohne Netz
 // reicht der KAI-Kiosk den Druck über GET/POST /api/bord/ausloeser?token=<bord_token> im Schiffsnetz hierher. Beide Wege rufen die
 // Adresse genau so auf wie GPS (einmal, bei Netzfehler bis 60 s erneut), ohne Sperrzeit (die Rückfrage am Terminal übernimmt das),

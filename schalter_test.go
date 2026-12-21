@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// Papier „Bordwächter: Kamera, SIFA und Seekarte“ (Peter 2026-12-03): Erkennung, Anzeige und SIFA getrennt, EINE Ruhe.
+// Papier „Bordwächter: Kamera, SIFA und Seekarte“ (2026-12-03): Erkennung, Anzeige und SIFA getrennt, EINE Ruhe.
 
 func an() *bool              { b := true; return &b }
 func aus() *bool             { b := false; return &b }
@@ -182,7 +182,7 @@ func TestAktiveObjekte(t *testing.T) {
 	}
 }
 
-// Im Hafenkreis kein Bild an KAI (Peter 03.12.: „im Hafenkreis die Bilder nicht schicken“)
+// Im Hafenkreis kein Bild an KAI (03.12.: „im Hafenkreis die Bilder nicht schicken“)
 func TestBildNurAusserhalbDesHafens(t *testing.T) {
 	fall := []struct {
 		name          string

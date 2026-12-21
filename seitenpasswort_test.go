@@ -2,7 +2,7 @@ package main
 
 import "testing"
 
-// Passwort der Geräteseite aus dem Herzschlag (Peter 2026-11-27): nur ein gesetztes, abweichendes übernehmen.
+// Passwort der Geräteseite aus dem Herzschlag (2026-11-27): nur ein gesetztes, abweichendes übernehmen.
 func TestSeitenPasswortNeu(t *testing.T) {
 	faelle := []struct {
 		ist, kai, erwartet string

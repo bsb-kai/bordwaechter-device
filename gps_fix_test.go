@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// Der Teltonika hält die letzte Koordinate auch ohne GPS-Fix (KS-CONSTANZE stand am 18.11.2026 seit 5 Tagen auf dem
+// Der Teltonika hält die letzte Koordinate auch ohne GPS-Fix (KS-BEISPIEL stand am 18.11.2026 seit 5 Tagen auf dem
 // Fix vom 13.11.). fixAlter vergleicht Fix-Zeit und Router-Uhr — beide Texte so, wie der Router sie liefert.
 func TestFixAlter(t *testing.T) {
 	a, ok := fixAlter("2026-11-18 19:55:56", "2026-11-18T19:55:57+0000")

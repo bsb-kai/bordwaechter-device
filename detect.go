@@ -50,7 +50,7 @@ type frigateEvent struct {
 	EndTime   *float64 `json:"end_time"` // nil = Objekt ist noch im Bild
 	Zones     []string `json:"zones"`    // Zonen, die das Objekt betreten hat (Frigate)
 	// Ab Frigate 0.14 steht die Sicherheit unter data.* (top_score/score oben sind dann leer) — vorher
-	// galt jeder Treffer als 0 % und wurde unter dem Mindest-Score verworfen (MS-Lindau 2026-11-02).
+	// galt jeder Treffer als 0 % und wurde unter dem Mindest-Score verworfen (MS-Beispiel 2026-11-02).
 	Data struct {
 		TopScore float64 `json:"top_score"`
 		Score    float64 `json:"score"`
@@ -159,7 +159,7 @@ func (a *App) pollFrigate(cfg *Config, seen map[string]bool) {
 			continue
 		}
 		seen[e.ID] = true // ab jetzt als gemeldet merken
-		// Im Hafenkreis (oder ohne Position) kein Bild an KAI — nur die Erkennung selbst (Peter 03.12.)
+		// Im Hafenkreis (oder ohne Position) kein Bild an KAI — nur die Erkennung selbst (03.12.)
 		snap := ""
 		if a.eng.BildErlaubt() {
 			snap = fetchSnapshotB64(fmt.Sprintf("%s/api/events/%s/snapshot.jpg", base, url.PathEscape(e.ID)))
@@ -169,7 +169,7 @@ func (a *App) pollFrigate(cfg *Config, seen map[string]bool) {
 		if k == nil || cfg.EdgeToken == "" {
 			continue
 		}
-		// mit der Position des Schiffs beim Bild (vorher leer — Peter 03.12.: Begegnungen sollen sich später finden lassen)
+		// mit der Position des Schiffs beim Bild (vorher leer — 03.12.: Begegnungen sollen sich später finden lassen)
 		if err := k.PostEvent("detection", e.Label, detail, a.eng.CurrentPos(), 0, snap); err != nil {
 			log.Printf("detect: melden fehlgeschlagen: %v", err)
 			delete(seen, e.ID) // beim nächsten Durchlauf erneut versuchen

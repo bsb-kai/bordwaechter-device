@@ -97,7 +97,7 @@ body.medienrolle .nur-bw{display:none!important}
     </div>
     <div id="kop_form">
       <div class="row">
-        <div><label>KAI-Adresse</label><input id="kop_base" placeholder="https://kai-bsb.de"></div>
+        <div><label>KAI-Adresse</label><input id="kop_base" placeholder="https://kai.beispiel.de"></div>
         <div><label>Kopplungscode (aus KAI)</label><input id="kop_code" placeholder="XXXX-XXXX" style="text-transform:uppercase;letter-spacing:.1em"></div>
       </div>
       <div class="btns"><button onclick="koppeln()">Koppeln</button><span id="kop_msg" class="muted" style="align-self:center"></span></div>
@@ -158,7 +158,7 @@ body.medienrolle .nur-bw{display:none!important}
   <div class="card nur-bw">
     <h2>KAI-Anbindung &amp; Übermittlung</h2>
     <div class="row">
-      <div><label>KAI-Adresse</label><input id="c_base" placeholder="https://kai-bsb.de/test  (ohne /api/edge)"></div>
+      <div><label>KAI-Adresse</label><input id="c_base" placeholder="https://kai.beispiel.de/test  (ohne /api/edge)"></div>
       <div><label>Edge-Token</label><input id="c_token"></div>
       <div><label>Schiff-ID (0 = aus Bundle)</label><input id="c_ship" type="number"></div>
       <div><label>GPS an KAI melden</label><select id="c_sendpos"><option value="true">ja</option><option value="false">nein</option></select></div>
@@ -244,11 +244,11 @@ body.medienrolle .nur-bw{display:none!important}
     <h2>Kamera (Mobotix/AXIS) <span class="tag">optional</span></h2>
     <div class="row">
       <div><label>Kamera aktiv</label><select id="cam_en"><option value="false">nein</option><option value="true">ja</option></select></div>
-      <div><label>Snapshot-URL</label><input id="cam_url" placeholder="http://benutzer:passwort@192.168.62.156/axis-cgi/jpg/image.cgi"></div>
+      <div><label>Snapshot-URL</label><input id="cam_url" placeholder="http://benutzer:passwort@192.168.101.156/axis-cgi/jpg/image.cgi"></div>
       <div><label>Hinweis-Dauer (s)</label><input id="cam_hold" type="number"></div>
     </div>
     <div class="row" style="margin-top:12px">
-      <div style="grid-column:1 / -1"><label>Livestream-URL (MJPEG, optional – flüssiges Live-Bild)</label><input id="cam_stream" placeholder="http://benutzer:passwort@192.168.62.156/axis-cgi/mjpg/video.cgi?fps=15&amp;resolution=1280x720"></div>
+      <div style="grid-column:1 / -1"><label>Livestream-URL (MJPEG, optional – flüssiges Live-Bild)</label><input id="cam_stream" placeholder="http://benutzer:passwort@192.168.101.156/axis-cgi/mjpg/video.cgi?fps=15&amp;resolution=1280x720"></div>
     </div>
     <p class="muted" style="margin-top:4px">AXIS-Snapshot (Standbild, auch für den Alarm an KAI): <code>http://benutzer:passwort@&lt;kamera-ip&gt;/axis-cgi/jpg/image.cgi</code>. AXIS-Livestream (flüssig): <code>http://benutzer:passwort@&lt;kamera-ip&gt;/axis-cgi/mjpg/video.cgi</code>. Basic oder Digest wird automatisch erkannt; in der Anzeige schaltet man mit „Live-Bild"/„Livestream" um.</p>
   </div>
@@ -566,7 +566,7 @@ async function saveCfg(){
 }
 loadCfg(); refresh(); setInterval(refresh,2000)
 
-// ---- Zurück zur Anzeige (Peter 2026-12-07, MS-LINDAU: „wenn jemand die Einstellungen anklickt, kommt er nicht mehr zur
+// ---- Zurück zur Anzeige (2026-12-07, MS-BEISPIEL: „wenn jemand die Einstellungen anklickt, kommt er nicht mehr zur
 // Ansicht zurück“). Seekarte/Pilot öffnen diese Seite mit ?von=seekarte|pilot und merken sich ihre genaue Adresse
 // (sessionStorage bw_zurueck, samt Display-Token). Oben links steht dann „← Zur Seekarte“ bzw. „← Zum Pilot“. Am Monitor des
 // Geräts selbst (nur dort antwortet /api/kiosk-target) kehrt die Seite nach 2 Minuten ohne Bedienung von selbst zurück —

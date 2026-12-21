@@ -55,7 +55,7 @@ func TestAnzeigerRolleBleibtBeimSpeichern(t *testing.T) {
 }
 
 func TestAnzeigerNurFirmennetz(t *testing.T) {
-	for ip, ok := range map[string]bool{"192.168.62.27": true, "10.1.2.3": true, "172.16.0.1": true, "172.32.0.1": false, "8.8.8.8": false, "127.0.0.1": false, "": false, "DHCP": false} {
+	for ip, ok := range map[string]bool{"192.168.101.27": true, "10.1.2.3": true, "172.16.0.1": true, "172.32.0.1": false, "8.8.8.8": false, "127.0.0.1": false, "": false, "DHCP": false} {
 		if anzPrivateIP(ip) != ok {
 			t.Errorf("anzPrivateIP(%q) != %v", ip, ok)
 		}
@@ -83,15 +83,15 @@ func hostPort(t *testing.T, adr string) (string, int) {
 
 func TestAnzeigerNurProtokollieren(t *testing.T) {
 	for _, weg := range []string{"", "aus"} {
-		r := telegrammSenden(anzTelegramm{ID: 2, Inhalt: "<x/>", Ziel: anzZiel{IP: "192.168.62.27", Weg: weg}})
+		r := telegrammSenden(anzTelegramm{ID: 2, Inhalt: "<x/>", Ziel: anzZiel{IP: "192.168.101.27", Weg: weg}})
 		if r.Status != "protokolliert" || r.ID != 2 {
 			t.Fatalf("Sendeweg %q: %+v", weg, r)
 		}
 	}
-	if r := telegrammSenden(anzTelegramm{ID: 3, Ziel: anzZiel{IP: "192.168.62.27", Weg: "udp", Port: 1}}); r.Status != "fehler" {
+	if r := telegrammSenden(anzTelegramm{ID: 3, Ziel: anzZiel{IP: "192.168.101.27", Weg: "udp", Port: 1}}); r.Status != "fehler" {
 		t.Fatalf("unbekannter Sendeweg: %+v", r)
 	}
-	if r := telegrammSenden(anzTelegramm{ID: 4, Ziel: anzZiel{IP: "192.168.62.27", Weg: "tcp"}}); r.Status != "fehler" || r.Fehler != "Port fehlt" {
+	if r := telegrammSenden(anzTelegramm{ID: 4, Ziel: anzZiel{IP: "192.168.101.27", Weg: "tcp"}}); r.Status != "fehler" || r.Fehler != "Port fehlt" {
 		t.Fatalf("TCP ohne Port: %+v", r)
 	}
 }
@@ -194,7 +194,7 @@ func TestAnzeigerAbholenUndErgebnis(t *testing.T) {
 		switch r.URL.Path {
 		case "/api/edge/anzeiger/telegramme":
 			query = r.URL.RawQuery
-			_, _ = w.Write([]byte(`{"stand":"b.2","zustaendig":true,"telegramme":[{"id":4,"art":"zielanzeiger","test":true,"inhalt":"<z/>","ziel":{"asset_id":9,"name":"BSBZ000001","ip":"192.168.62.27","weg":"aus","port":null,"pfad":null}}]}`))
+			_, _ = w.Write([]byte(`{"stand":"b.2","zustaendig":true,"telegramme":[{"id":4,"art":"zielanzeiger","test":true,"inhalt":"<z/>","ziel":{"asset_id":9,"name":"BEISPIEL-Z-1","ip":"192.168.101.27","weg":"aus","port":null,"pfad":null}}]}`))
 		case "/api/edge/anzeiger/ergebnis":
 			b, _ := io.ReadAll(r.Body)
 			ergebnis = string(b)
@@ -206,7 +206,7 @@ func TestAnzeigerAbholenUndErgebnis(t *testing.T) {
 	defer srv.Close()
 	k := newKaiClient(srv.URL, "geheim")
 	r, err := k.AnzeigerAbholen("b.1", 25)
-	if err != nil || token != "geheim" || query != "warten=25&stand=b.1" || r.Stand != "b.2" || len(r.Telegramme) != 1 || r.Telegramme[0].Ziel.Name != "BSBZ000001" {
+	if err != nil || token != "geheim" || query != "warten=25&stand=b.1" || r.Stand != "b.2" || len(r.Telegramme) != 1 || r.Telegramme[0].Ziel.Name != "BEISPIEL-Z-1" {
 		t.Fatalf("Abholen: %+v err=%v query=%q", r, err, query)
 	}
 	e := telegrammSenden(r.Telegramme[0])

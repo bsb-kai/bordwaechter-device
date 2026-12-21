@@ -803,7 +803,7 @@ func (a *App) routes() *http.ServeMux {
 			http.Error(w, "forbidden", 403)
 			return
 		}
-		// Die eigene Bewegungsmeldung der AXIS-Kamera löst seit 0.1.158 keinen Alarm mehr aus (Peter 2026-12-03: entfällt,
+		// Die eigene Bewegungsmeldung der AXIS-Kamera löst seit 0.1.158 keinen Alarm mehr aus (2026-12-03: entfällt,
 		// die Erkennung ersetzt sie; in der Produktion war sie nirgends eingerichtet). Nur noch im Protokoll.
 		logEvent("info", "Bewegungsmeldung der Kamera erhalten (löst keinen Alarm mehr aus)")
 		writeJSON(w, map[string]any{"ok": true, "alarm": false})

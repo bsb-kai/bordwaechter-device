@@ -1,6 +1,6 @@
 package main
 
-// GPS des Routers automatisch auch am Gerät (ab 0.1.160; Peter 2026-12-03: „Alles, was in KAI ist, muss die GPS-Koordinaten
+// GPS des Routers automatisch auch am Gerät (ab 0.1.160; 2026-12-03: „Alles, was in KAI ist, muss die GPS-Koordinaten
 // benutzen … Diese Einstellung manuell und Teltonika war doch nur bezogen auf den Bordwächter selber“ — „es muss doch jetzt
 // endlich mal passen“).
 //
@@ -9,13 +9,13 @@ package main
 // „manual“ (Vorgabe, Lat-Register Platzhalter 0). Seekarte und Pilot am Steuerstand und der Kurs-Alarm hatten dort keine
 // Position.
 //
-// Peter 03.12. abends: „automatisch GPS des Routers, USB und dann noch wieder Teltonika, das versteht doch gar keiner“ → ab 0.1.161
+// 03.12. abends: „automatisch GPS des Routers, USB und dann noch wieder Teltonika, das versteht doch gar keiner“ → ab 0.1.161
 // gibt es nur noch ZWEI Möglichkeiten: „Router“ (Vorgabe; gespeichert als „teltonika“, ältere Werte „manual“/leer gelten genauso) und
 // „USB-GPS-Maus“ („nmea“). Register, Port, Unit und Format stellt niemand mehr ein — sie kommen aus der Registerkarte in KAI.
 //
 // Router: kennt das Gerät eine Router-Adresse (aus KAI oder „Host“), liest
 // es dieselben Register wie die Router-Diagnose für KAI — aus der Registerkarte in KAI, sonst Breite 143, Länge 145, Tempo 179
-// (float32, wie am Teltonika der MS-LINDAU geprüft). Eine EINE Quelle, keine Einstellung nötig. Eine von Hand gesetzte Position
+// (float32, wie am Teltonika der MS-BEISPIEL geprüft). Eine EINE Quelle, keine Einstellung nötig. Eine von Hand gesetzte Position
 // (/api/position, nur zum Testen) geht vor, solange sie frisch ist. „teltonika“ (eigene Register) und „nmea“ (USB-GPS-Maus)
 // bleiben wie gehabt.
 //

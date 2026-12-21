@@ -10,9 +10,9 @@ import (
 	"time"
 )
 
-// Echte Zähler der MF-FRIEDRICHSHAFEN (Prod 08.12.2026): Land FN, Gastro, Land RO — Land RO antwortet ohne Landanschluss nicht.
+// Echte Zähler der MF-BEISPIEL (Prod 08.12.2026): Land FN, Gastro, Land RO — Land RO antwortet ohne Landanschluss nicht.
 func bwTestConfig() *smConfig {
-	return &smConfig{Enabled: true, Host: "192.168.82.10", Meters: []smMeter{
+	return &smConfig{Enabled: true, Host: "192.168.102.10", Meters: []smMeter{
 		{Name: "Land FN", Slave: 1, Registers: []smRegister{
 			{EntityID: "sensor.mf_friedrichshafen_land_fn_wirkenergie", Measure: "wirkenergie", Unit: "kWh"},
 			{EntityID: "sensor.mf_friedrichshafen_land_fn_wirkleistung", Measure: "wirkleistung", Unit: "kW"},

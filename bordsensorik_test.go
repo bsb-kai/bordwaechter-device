@@ -125,7 +125,7 @@ func TestPasst(t *testing.T) {
 func TestWerteAusNachricht(t *testing.T) {
 	st := &sensorStatus{}
 	w := werteAusNachricht("shelly", "kn1178-bar", "kn1178-bar/events/rpc",
-		[]byte(`{"src":"shellyhtg3","method":"NotifyFullStatus","params":{"ts":1.7e9,"temperature:0":{"id":0,"tC":4.9},"humidity:0":{"id":0,"rh":61},"devicepower:0":{"battery":{"V":5.9,"percent":84}},"wifi":{"sta_ip":"192.168.75.52"}}}`), st)
+		[]byte(`{"src":"shellyhtg3","method":"NotifyFullStatus","params":{"ts":1.7e9,"temperature:0":{"id":0,"tC":4.9},"humidity:0":{"id":0,"rh":61},"devicepower:0":{"battery":{"V":5.9,"percent":84}},"wifi":{"sta_ip":"192.168.103.52"}}}`), st)
 	got := map[string]any{}
 	for _, x := range w {
 		got[x.Schluessel] = x.Wert
@@ -133,7 +133,7 @@ func TestWerteAusNachricht(t *testing.T) {
 	if got["temperatur"] != 4.9 || got["feuchte"] != 61.0 || got["batterie"] != 84.0 {
 		t.Fatalf("Shelly: %v", got)
 	}
-	if st.IP != "192.168.75.52" || st.Batterie == nil || *st.Batterie != 84 {
+	if st.IP != "192.168.103.52" || st.Batterie == nil || *st.Batterie != 84 {
 		t.Fatalf("Shelly-Status: %+v", st)
 	}
 	if w := werteAusNachricht("esphome", "kn1178-kuehl", "kn1178-kuehl/binary_sensor/tuer/state", []byte("ON"), st); len(w) != 1 || w[0].Wert != true || w[0].Schluessel != "tuer" {
@@ -142,7 +142,7 @@ func TestWerteAusNachricht(t *testing.T) {
 	if w := werteAusNachricht("esphome", "kn1178-kuehl", "kn1178-kuehl/sensor/temperatur/state", []byte("8.6"), st); w[0].Wert != 8.6 {
 		t.Fatalf("ESPHome: %v", w)
 	}
-	// Web-IO wie auf der MS-KONSTANZ (MQTT Explorer 07.11.)
+	// Web-IO wie auf der MS-BEISPIEL-2 (MQTT Explorer 07.11.)
 	if w := werteAusNachricht("webio", "BSBWEBIO000001", "BSBWEBIO000001/get/input/1", []byte("ON"), st); w[0].Schluessel != "input_1" || w[0].Wert != true {
 		t.Fatalf("Web-IO: %v", w)
 	}
@@ -188,7 +188,7 @@ func TestSensorZugangUndLampe(t *testing.T) {
 
 // ── Licht ──────────────────────────────────────────────────────────────────────────────────────────
 
-// Ausschnitt aus GET /devices des Gateways der MS-KONSTANZ (07.11.2026)
+// Ausschnitt aus GET /devices des Gateways der MS-BEISPIEL-2 (07.11.2026)
 const devicesBeispiel = `{"devices":[
 {"id":1,"name":"Line 0 - DALI#00","available":false,"status":{"lampFailure":false,"controlGearFailure":false,"lampOn":false},"features":{"switchable":{"status":true},"dimmable":{"status":83.07086614173228},"colorKelvin":{"status":2700},"colorRGB":{"status":{"r":1.0,"g":1.0,"b":1.0}}},"groups":[0,2,3,9],"address":0,"line":0,"daliTypes":[254]},
 {"id":11,"name":"Line 0 - DALI#10","available":false,"status":{"lampFailure":false},"features":{"switchable":{"status":true},"dimmable":{"status":81.49606299212599}},"groups":[0,6,7],"address":10,"line":0,"daliTypes":[7]},
@@ -251,7 +251,7 @@ func TestSchluesselAusSperrt(t *testing.T) {
 		Schluessel string `json:"schluessel"`
 	}{"BSBWEBIO000001", "input_1"}
 	an := true
-	// nur Information: auch bei „aus“ wird nicht gesperrt (Peter 2026-11-08)
+	// nur Information: auch bei „aus“ wird nicht gesperrt (2026-11-08)
 	if err := l.ausfuehren([]lichtAktion{{Ziel: "alle", An: &an}}); err != nil && strings.Contains(err.Error(), "Schlüsselschalter") {
 		t.Fatalf("darf nicht sperren: %v", err)
 	}

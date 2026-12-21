@@ -8,7 +8,7 @@ einfache USB-GPS-Maus per NMEA oder Testquelle), holt aus **KAI** die Fahrrinne 
 ein statisches Binary, wartungsarm.
 
 > ⚠️ Assistenz-/Frühwarnsystem — **kein** Autopilot, **kein** Ersatz für Ausguck, Seekarte und
-> amtliche Navigationsmittel. Vor verbindlicher Nutzung Abnahme durch BSB/Behörde.
+> amtliche Navigationsmittel. Vor verbindlicher Nutzung Abnahme durch Betreiber/Behörde.
 
 ## Bauen
 
@@ -50,7 +50,7 @@ HACS-Integration nutzt dasselbe Passwort.
 
 ## SIFA / Alarm-Logik
 
-- **Ab 0.1.158 getrennte Schalter** (Papier „Bordwächter: Kamera, SIFA und Seekarte“, Peter 2026-12-03; `schalter.go`):
+- **Ab 0.1.158 getrennte Schalter** (Papier „Bordwächter: Kamera, SIFA und Seekarte“, 2026-12-03; `schalter.go`):
   `sifa.an` (Lampe und Hupe), `deadman_on` (Totmann), `sifa.kamera_alarm` (Alarm bei Kamera-Erkennung), `sifa.kurs_alarm`
   (Alarm bei Kursabweichung), dazu EINE Ruhe für Bild, Kamera-Alarm, Kurs-Alarm und Totmann: `sifa.ruhe_hafen` (im Hafenkreis),
   `sifa.ruhe_min_kmh` (unter X km/h). Fehlen die neuen Felder (älteres KAI), gelten `trigger_combo`, `harbor_off`, `min_kmh`,
@@ -91,7 +91,7 @@ Gerät-seitig editierbar in der **lokalen Oberfläche** (`http://<pi>:8090`, Zah
 (*KAI → Einstellungen → Schnittstellen → Bordwächter-Geräte*). Defaults in Klammern.
 
 **Allgemein / KAI-Anbindung**
-- `kai_base_url` — KAI-Adresse (z. B. `https://kai-bsb.de`); das Gerät ruft `<base>/api/edge/…`.
+- `kai_base_url` — KAI-Adresse (z. B. `https://kai.beispiel.de`); das Gerät ruft `<base>/api/edge/…`.
 - `edge_token` — je Gerät, aus der KAI-Geräteverwaltung.
 - `ship_id` (0 = aus dem Bundle übernehmen).
 - `send_position` — GPS direkt an KAI melden (aus lassen, wenn Home Assistant die Position liefert).
@@ -107,7 +107,7 @@ Gerät-seitig editierbar in der **lokalen Oberfläche** (`http://<pi>:8090`, Zah
   Router-Diagnose für KAI (Registerkarte aus KAI, sonst Breite 143 / Länge 145 / Tempo 179, float32), Router-Adresse aus KAI bzw.
   `host`; eine über `/api/position` gesetzte Position (nur Test) gilt 2 Minuten vor. An KAI meldet das Gerät die Position dann nur,
   wenn die Router-Diagnose aus ist (sonst doppelt). Die Felder `port`/`unit`/`lat_reg`/`lng_reg`/`speed_reg`/`heading_reg`/`format`/`poll_sec`
-  stehen nicht mehr auf der Geräteseite (Peter 03.12.: „das versteht doch gar keiner“).
+  stehen nicht mehr auf der Geräteseite (03.12.: „das versteht doch gar keiner“).
 - **Bilder an KAI** (ab 0.1.161, `bildErlaubt` in engine.go): im Hafenkreis und ohne frische Position kein Bild — weder bei der
   Erkennung noch beim Alarm; die Erkennung selbst geht weiter an KAI. KAI löscht Bilder und Erkennungen nach 30 Tagen (`edge-bilder.js`).
 - **Modbus** (`teltonika`): `host` / `port` (`502`) / `unit` (`1`) — Verbindung;
@@ -116,8 +116,7 @@ Gerät-seitig editierbar in der **lokalen Oberfläche** (`http://<pi>:8090`, Zah
   `format` — `float32` (Vorgabe) / `int32_1e7` / `int32_1e6`.
 - **USB-GPS-Maus** (`nmea`): `device` (`/dev/ttyACM0`) / `baud` (`9600`) — s. eigener Abschnitt unten.
 - `poll_sec` (`5`) — Abfrageintervall. Ohne Speed-Register wird die Geschwindigkeit aus der Bewegung abgeleitet.
-- `auto_neustart` (an) / `auto_neustart_min` (`10`) / `auto_neustart_abstand_min` (`120`) — ab 0.1.158 (`gpsneustart.go`, Peter
-  2026-12-03: „er sollte es automatisch machen“): liegt der GPS-Fix des Teltonika (Register 147 gegen Router-Uhr 378) länger als
+- `auto_neustart` (an) / `auto_neustart_min` (`10`) / `auto_neustart_abstand_min` (`120`) — ab 0.1.158 (`gpsneustart.go`, 2026-12-03: „er sollte es automatisch machen“): liegt der GPS-Fix des Teltonika (Register 147 gegen Router-Uhr 378) länger als
   `auto_neustart_min` zurück, schreibt der Bordwächter Register 206 = 1 (Neustart) und meldet das an KAI
   (`POST /api/edge/router-auto-neustart`). Nicht, solange der Router (Register 1) noch keinen Mindestabstand läuft oder der eigene
   letzte Versuch (`gps-neustart.json`) kürzer zurückliegt — kein doppelter Neustart bei zwei Bordwächtern am selben Router, keine
@@ -126,7 +125,7 @@ Gerät-seitig editierbar in der **lokalen Oberfläche** (`http://<pi>:8090`, Zah
 
 ## Aufzeichnung auf Knopfdruck (ab 0.1.162)
 
-Idee eines Schiffsführers, festgelegt von Peter am 03.12.2026 (Papier „Bordwächter: Kamera, SIFA und Seekarte“, Klick-Dummy
+Idee eines Schiffsführers, festgelegt am 03.12.2026 (Papier „Bordwächter: Kamera, SIFA und Seekarte“, Klick-Dummy
 https://claude.ai/artifact/HqYFmrXhjMcakZaEaJo5kM). Code: `aufnahme.go`, Prüfungen `aufnahme_test.go`.
 
 - **Auslöser**, je in KAI getrennt einschaltbar, Vorgabe **beide aus** (noch nicht freigegeben): Knopf auf der Seekarte
@@ -242,7 +241,7 @@ Der Bordwächter liefert eine Vollbild-Anzeige (`/anzeige` = Pilot, `/seekarte`)
 
 ## Stopp und Verwerfen während der Aufnahme (ab 0.1.163)
 
-Peter 04.12.2026 (MS-LINDAU, erste Aufnahme): „Stop, wenn ich meine Aufzeichnung vorher stoppen möchte“ — und Verwerfen für
+04.12.2026 (MS-BEISPIEL, erste Aufnahme): „Stop, wenn ich meine Aufzeichnung vorher stoppen möchte“ — und Verwerfen für
 „aus Versehen gedrückt“. Beide stehen auf der Seekarte nur, solange die Aufnahme läuft (`/api/aufnahme?aktion=stopp|verwerfen`,
 `aufnahmeLauf.stoppen/verwerfen` in aufnahme.go). **Stopp** zieht nur das Ende vor, danach derselbe Ablauf (zusammensetzen,
 Warteschlange, an KAI). **Verwerfen** erst nach Rückfrage auf der Seekarte („Ja, verwerfen“ / „Nein“): nichts zusammengesetzt,
@@ -253,7 +252,7 @@ endgültig löschen“ hat (mit Grund); KAI merkt sich die Kennung und antwortet
 ## Neu laden nach einem Update (ab 0.1.163)
 
 Eine Aktualisierung startet nur den Gerätedienst neu, nicht den Browser am Monitor. Bis 0.1.162 zeigte er deshalb bis zum
-nächsten Einschalten die Seekarte/Pilot-Anzeige der alten Fassung (MS-LINDAU 04.12.2026: der Knopf „Aufnahme“ fehlte, bis der
+nächsten Einschalten die Seekarte/Pilot-Anzeige der alten Fassung (MS-BEISPIEL 04.12.2026: der Knopf „Aufnahme“ fehlte, bis der
 Browser neu geladen war). Seit 0.1.163 binden `seekarte.html` und `display.html` `neuladen.js` ein; der Dienst setzt beim
 Ausliefern `KAI_SEITE_STAND` = seine Fassung davor (`handleNeuladenJS` in server.go). Die Seite fragt alle 15 s `/api/display`
 und lädt neu, sobald dort eine andere Version steht — nicht bei Alarm (Kamera, Totmann/SIFA, Kurs), nicht während einer

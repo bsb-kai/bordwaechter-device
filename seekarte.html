@@ -31,7 +31,7 @@
  .ampel.a-ok{color:var(--green);background:rgba(63,194,140,.12)}.ampel.a-ok .lamp{background:var(--green)}
  .ampel.a-warn{color:var(--amber);background:rgba(240,169,60,.14)}.ampel.a-warn .lamp{background:var(--amber)}
  .ampel.a-alarm{color:var(--red);background:rgba(232,97,78,.16);animation:blink 1s steps(2,start) infinite}.ampel.a-alarm .lamp{background:var(--red)}
- /* Kleine Ansicht (Papier „Bordwächter: Kamera, SIFA und Seekarte“, Peter 2026-12-03, ab 0.1.158): Pfeil rechts in der Zeile
+ /* Kleine Ansicht (Papier „Bordwächter: Kamera, SIFA und Seekarte“, 2026-12-03, ab 0.1.158): Pfeil rechts in der Zeile
     „Auf Kurs“ klappt Tacho und Fakten zu einem Streifen ein; die Wahl bleibt bis zur nächsten Änderung (sessionStorage — nach einem
     Neustart des Geräts wieder groß). Bei Alarm (Kamera, Kursabweichung, Totmann) die volle Ansicht, danach zurück auf klein. */
  .ansichtbtn{margin-left:10px;padding:2px 10px!important;font-size:15px!important;line-height:1.2;min-height:0!important}
@@ -93,12 +93,12 @@
  .map h3{margin:0 0 7px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
  .mapwrap{position:relative;flex:1;min-height:0;width:100%;border-radius:10px;overflow:hidden}
  .kmap{position:absolute;inset:0;width:100%;height:100%}
- /* Fadenkreuz (Peter 10.12.): Ringe 75/150/225/300 m ohne Beschriftung, Größe aus dem Maßstab; Vorauslinie vom Schiff bis zum
+ /* Fadenkreuz (10.12.): Ringe 75/150/225/300 m ohne Beschriftung, Größe aus dem Maßstab; Vorauslinie vom Schiff bis zum
     Kartenrand (Karte ist „Kurs oben“). Gezeichnet in Kartenpixeln am Schiffsort, auch bei „Schiff unten“. */
  .xhair{position:absolute;inset:0;pointer-events:none;z-index:410}
  .xhair svg{width:100%;height:100%;display:block;color:#143a33}
  .xh-voraus{stroke:currentColor;stroke-width:1.8;opacity:.95}
- /* Maßstab + Lage des Schiffs in EINEM Aufklappmenü (Peter 10.12.) */
+ /* Maßstab + Lage des Schiffs in EINEM Aufklappmenü (10.12.) */
  .massmenu{position:relative;display:inline-flex}
  .masspanel{position:absolute;top:calc(100% + 4px);left:0;z-index:1500;background:var(--panel);border:1px solid var(--line);border-radius:10px;
    box-shadow:0 8px 24px rgba(0,0,0,.25);padding:6px;min-width:190px}
@@ -108,7 +108,7 @@
  .masspanel button:hover{background:var(--panel2)}
  .masspanel button .h{width:16px;color:var(--teal);font-weight:800}
  .masspanel button.an{font-weight:700}
- /* Punkt antippen (Maus: darüberfahren) → Koordinaten, Entfernung, Fahrzeit, Ankunft; Wegpunkte (Peter/Daniel 10.12.) */
+ /* Punkt antippen (Maus: darüberfahren) → Koordinaten, Entfernung, Fahrzeit, Ankunft; Wegpunkte (/Daniel 10.12.) */
  .extraov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:412}
  .extrahtml{position:absolute;inset:0;pointer-events:none;z-index:470}
  .tipbox{position:absolute;background:#0e2a26ee;color:#eaf6f2;border:1px solid #2a5c54;border-radius:9px;padding:7px 10px;font:600 13px var(--mono);
@@ -147,7 +147,7 @@
  .mobx{flex:none;background:#ffffff26;border:1px solid #ffffff80;color:#fff;border-radius:7px;min-height:30px;padding:0 10px;font:800 13px system-ui,sans-serif;cursor:pointer} /* farbe-ok: auf Signalrot */
  .mobx.ja{background:#fff;color:#B00000} /* farbe-ok: auf Signalrot */
  .ebpanel .mbtn.mobbtn{background:#D50000;border-color:#ff8a80;color:#fff;font-weight:900;text-align:center} /* farbe-ok: Signalrot */
- /* Ebenen (Peter 11.12.): Messen, Planquadrate, Unsere Schiffe, Seezeichen erklären — EIN Knopf „Ebenen“ mit Ausklappliste neben „Wegpunkte“
+ /* Ebenen (11.12.): Messen, Planquadrate, Unsere Schiffe, Seezeichen erklären — EIN Knopf „Ebenen“ mit Ausklappliste neben „Wegpunkte“
     (vier Knöpfe nebeneinander passen hochkant bei 150 % nicht). Gleiche Machart wie „Messen“ (mbtn), gemerkt am Monitor. */
  .ebpanel{position:absolute;right:10px;top:86px;display:flex;flex-direction:column;align-items:stretch;gap:6px;pointer-events:auto;
    background:#0e2a26f0;border:1px solid #2a5c54;border-radius:12px;padding:8px;width:min(250px,calc(100% - 20px))} /* farbe-ok: Farben der Seekarten-Knöpfe (mbtn) */
@@ -175,7 +175,7 @@
  /* Kartenhelligkeit: nur die Grundkarten-Kacheln abdunkeln, Seezeichen/Marker unberührt. */
  .karte-mittel .seekarte-base{filter:brightness(.62) contrast(.96) saturate(.88)}
  .karte-dunkel .seekarte-base{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.85)}
- /* Vierte Stufe „Karte manuell“ (Peter 08.12.: kein Regler in der Kopfleiste, die würde sich verschieben — „einen weiteren Punkt, wo man
+ /* Vierte Stufe „Karte manuell“ (08.12.: kein Regler in der Kopfleiste, die würde sich verschieben — „einen weiteren Punkt, wo man
     hell und dunkel manuell einstellen kann“): helle Karte, mit Regler 100–20 % abgedunkelt. Der Regler liegt OBEN MITTIG AUF DER KARTE
     und ist nur bei „manuell“ sichtbar. Wirkt NUR auf die Grundkacheln. */
  .karte-manuell .seekarte-base{filter:brightness(var(--karte-dimm,1))}
@@ -244,16 +244,15 @@
  .utrend.up{color:var(--green)}.utrend.down{color:var(--red)}
  .uspark{width:84px;height:24px}
  .usep{width:1px;align-self:stretch;min-height:22px;background:var(--line)}
- /* Hochformat kompakt (Peter 2026-11-26, Monitor 1280×1024 hochkant auf der MS-KARLSRUHE: „der obere Teil wird recht groß
+ /* Hochformat kompakt (2026-11-26, Monitor 1280×1024 hochkant auf der MS-BEISPIEL-6: „der obere Teil wird recht groß
     dargestellt“): Kopfzeile, Wetter/Pegel, Tacho, Hinweise und Fakten kleiner — die Seekarte bekommt den Rest. Tacho und
     Abfahrtszeit richten sich zusätzlich nach der Höhe (vh), damit es auch bei 125–150 % Systemskalierung passt.
-    Kompakt / Groß kommt aus den Geräte-Einstellungen in KAI (display_size → /api/display „groesse“, Vorgabe kompakt; Peter
-    2026-11-26: „in die Einstellungen … keiner kann es verändern“). „Groß“ = die bisherige Darstellung. Im Querformat ohne Wirkung. */
+    Kompakt / Groß kommt aus den Geräte-Einstellungen in KAI (display_size → /api/display „groesse“, Vorgabe kompakt; 2026-11-26: „in die Einstellungen … keiner kann es verändern“). „Groß“ = die bisherige Darstellung. Im Querformat ohne Wirkung. */
  html[data-groesse="kompakt"]:not([data-orient="landscape"]) .wrap{gap:6px;padding:6px}
  html[data-groesse="kompakt"]:not([data-orient="landscape"]) header{gap:8px}
  html[data-groesse="kompakt"]:not([data-orient="landscape"]) .shipname{font-size:1rem}
  html[data-groesse="kompakt"]:not([data-orient="landscape"]) .reg{font-size:.78rem}
- /* Uhr direkt hinter den Schiffsnamen (sonst rutscht sie als Letztes in eine zweite Zeile, Peter 2026-11-26), Knöpfe schmaler,
+ /* Uhr direkt hinter den Schiffsnamen (sonst rutscht sie als Letztes in eine zweite Zeile, 2026-11-26), Knöpfe schmaler,
     damit die Kopfzeile in eine Zeile passt */
  html[data-groesse="kompakt"]:not([data-orient="landscape"]) header .brand{order:-3}
  html[data-groesse="kompakt"]:not([data-orient="landscape"]) .brand .d{width:26px;height:26px}
@@ -453,7 +452,7 @@ function streamUrl(){ return '/api/stream?token='+encodeURIComponent(token) }
   if(sel)sel.onchange=function(){var v=sel.value;applyH(v);try{localStorage.setItem(HKEY,v)}catch(e){}};
 })()
 
-// Regler „Helligkeit“ 100–20 % in 5er-Schritten für die Stufe „Karte manuell“ (Peter 08.12.), NUR die Grundkacheln; je Monitor gemerkt
+// Regler „Helligkeit“ 100–20 % in 5er-Schritten für die Stufe „Karte manuell“ (08.12.), NUR die Grundkacheln; je Monitor gemerkt
 // (bw_seekarte_dimmung). Unter 60 % wird das Fadenkreuz rot (wie bei Mittel/Dunkel), sonst auf dunkler Karte unsichtbar.
 ;(function(){
   function setDimm(n,merken){n=Math.round(Number(n)/5)*5;if(!(n>=20&&n<=100))n=100
@@ -688,7 +687,7 @@ var INITZOOM=(function(){try{var z=parseInt(localStorage.getItem('bw_seekarte_zo
 function setMassstab(z){ INITZOOM=z; userZoom=false; try{localStorage.setItem('bw_seekarte_zoom',String(z))}catch(e){}
   if(kmap){ if(shipLL) recenterMap(true); else { recentering=true; if(kmap.setBearing)kmap.setBearing(-curBearing); kmap.setView(kmap.getCenter(), z, {animate:false}); recentering=false } }
   massMenuZeigen() }
-// Lage des Schiffs auf der Karte (Peter 10.12.): „mitte“ wie bisher oder „unten“ (≈10 % über dem unteren Rand, der Blick voraus wird
+// Lage des Schiffs auf der Karte (10.12.): „mitte“ wie bisher oder „unten“ (≈10 % über dem unteren Rand, der Blick voraus wird
 // fast doppelt so weit). Je Monitor gemerkt, wie der Maßstab.
 var LAGE=(function(){try{return localStorage.getItem('bw_seekarte_lage')==='unten'?'unten':'mitte'}catch(e){return 'mitte'}})()
 function setLage(l){ LAGE=(l==='unten'?'unten':'mitte'); try{localStorage.setItem('bw_seekarte_lage',LAGE)}catch(e){} if(kmap)recenterMap(false); massMenuZeigen() }
@@ -752,7 +751,7 @@ function drawMap(s){
     // Zentrieren-Knopf (zurück auf das Schiff, Ausgangszoom)
     var Z=L.Control.extend({options:{position:'topleft'},onAdd:function(){var d=L.DomUtil.create('div','leaflet-bar leaflet-control');var a=L.DomUtil.create('a','',d);a.href='#';a.title='Auf Schiff zentrieren';a.innerHTML='&#9678;';a.style.fontSize='18px';a.style.lineHeight='26px';a.style.textAlign='center';L.DomEvent.on(a,'click',function(e){L.DomEvent.stop(e);recenterMap(true);});return d;}})
     kmap.addControl(new Z())
-    // Punkt antippen / mit der Maus zeigen bzw. Wegpunkt setzen (Peter/Daniel 10.12.)
+    // Punkt antippen / mit der Maus zeigen bzw. Wegpunkt setzen (/Daniel 10.12.)
     kmap.on('click',function(e){ kartenTipp(e.latlng) })
     if(MAUS){ kmap.on('mousemove',function(e){ hoverLL=e.latlng; drawExtras() }); kmap.on('mouseout',function(){ hoverLL=null; drawExtras() }) }
     setTimeout(function(){if(kmap)kmap.invalidateSize()},150)
@@ -767,7 +766,7 @@ function drawMap(s){
   if(s.route_geom_reverse&&s.route_geom_reverse.length){var llr=s.route_geom_reverse.map(function(p){return [p[1],p[0]]});L.polyline(llr,{color:'#1F6E5C',weight:3,opacity:.45,dashArray:'6 6'}).addTo(klayer)}
   if(s.route_geom&&s.route_geom.length){var ll=s.route_geom.map(function(p){return [p[1],p[0]]});L.polyline(ll,{color:'#1F6E5C',weight:4,opacity:.85}).addTo(klayer);for(var i=0;i<ll.length;i++)pts.push(ll[i])}
   if(s.from_lat||s.from_lng){L.circleMarker([s.from_lat,s.from_lng],{radius:5,color:'#8a8a8a',fillColor:'#8a8a8a',fillOpacity:1,weight:1}).addTo(klayer);pts.push([s.from_lat,s.from_lng])}
-  // Luftlinie zum Zielhafen NUR ohne Fahrrinne (Peter 2026-12-09: „die rote Linie verwirrt“) + Label „→ <Ziel>"
+  // Luftlinie zum Zielhafen NUR ohne Fahrrinne (2026-12-09: „die rote Linie verwirrt“) + Label „→ <Ziel>"
   if(s.to_lat||s.to_lng){
     if(s.pos_valid&&!(s.route_geom&&s.route_geom.length)){L.polyline([[s.lat,s.lng],[s.to_lat,s.to_lng]],{color:'#C4442E',weight:2.5,dashArray:'8 7',opacity:.8}).addTo(klayer)}
     var ztip='→ '+(s.to||'Ziel'); if(s.manual_km) ztip+=' · '+s.manual_km.toFixed(1)+' km'+(s.manual_mode==='line'?' (Luftlinie)':'')
@@ -912,10 +911,10 @@ function drawSifa(){
   else { sb.className='sifabox ok'; sb.innerHTML='Totmann OK · noch <b>'+cd+' s</b>' }
 }
 setInterval(drawSifa,250)
-// ── Fadenkreuz, Punkt antippen, Wegpunkte (Peter/Daniel 10.12.) ─────────────────────────────────────────────────────────
+// ── Fadenkreuz, Punkt antippen, Wegpunkte (/Daniel 10.12.) ─────────────────────────────────────────────────────────
 // Ringe 75/150/225/300 m ohne Beschriftung + Vorauslinie bis zum Kartenrand, am Schiffsort (ohne Position: Kartenmitte).
 var RINGE_M=[75,150,225,300], lastS=null, hoverLL=null, tipLL=null
-// Messen (Punkt antippen/Maus → Koordinaten, Entfernung, Ankunft) ein-/ausschaltbar, gemerkt am Monitor (Peter 10.12.)
+// Messen (Punkt antippen/Maus → Koordinaten, Entfernung, Ankunft) ein-/ausschaltbar, gemerkt am Monitor (10.12.)
 var messenAn=true; try{ messenAn=localStorage.getItem('bw_messen')!=='aus' }catch(e){}
 function messenZeigen(){ ebZeigen() }
 var MAUS=(function(){try{return window.matchMedia('(hover:hover) and (pointer:fine)').matches}catch(e){return false}})()
@@ -942,7 +941,7 @@ function kmTxt(km){ return km<1?Math.round(km*1000)+' m':fmt1(km)+' km' }
 function minTxt(min){ min=Math.round(min); return min<60?min+' min':Math.floor(min/60)+' h '+String(min%60).padStart(2,'0')+' min' }
 function anTxt(min){ return hhmm(new Date(Date.now()+min*60000)) }
 function zeitTxt(km,t){ if(!t)return '<small>Fahrzeit ab 3 km/h</small>'; var min=km/t.v*60; return minTxt(min)+' · an <b>'+anTxt(min)+'</b>' }
-// Reihenfolge beim Antippen der Karte (Peter 11.12.): 1. offene Ebenen-Liste schließen · 2. Wegpunkt setzen (wenn „Punkte setzen“ an)
+// Reihenfolge beim Antippen der Karte (11.12.): 1. offene Ebenen-Liste schließen · 2. Wegpunkt setzen (wenn „Punkte setzen“ an)
 // · 3. eigenes Schiff der Flotte in der Nähe (Unsere Schiffe an) · 4. Seezeichen in der Nähe (Seezeichen erklären an) · 5. Messen.
 function kartenTipp(ll){ var p=[ll.lat,ll.lng]
   if(mobWarten){ mobSetzen(p); return } // Mann über Bord ohne Position: dieser Tipp setzt den Punkt
@@ -993,7 +992,7 @@ function drawExtras(){
   } else tb.style.display='none'
   ov.innerHTML=h }
 
-// ── Mann über Bord (Peter 11.12., ab 0.1.175): reine Regeln, geprüft in server/test/seekarte-mob.test.js ──
+// ── Mann über Bord (11.12., ab 0.1.175): reine Regeln, geprüft in server/test/seekarte-mob.test.js ──
 // Ein Tipp auf „Mann über Bord“ (oben in „Ebenen“) setzt SOFORT einen Punkt an der Schiffsposition des Augenblicks (ohne Position: der
 // nächste Tipp auf die Karte). Gemerkt am Monitor (localStorage bw_mob), unabhängig von Wegpunkten und Schicht, bis er gelöscht wird.
 // Keine Meldung an KAI, kein Alarm.
@@ -1064,7 +1063,7 @@ function mobZeichnen(){ if(!kmap||!mob.length)return ''
     h+='<line x1="'+(q.x-5).toFixed(1)+'" y1="'+(q.y-5).toFixed(1)+'" x2="'+(q.x+5).toFixed(1)+'" y2="'+(q.y+5).toFixed(1)+'" stroke="#fff" stroke-width="2.4"/><line x1="'+(q.x+5).toFixed(1)+'" y1="'+(q.y-5).toFixed(1)+'" x2="'+(q.x-5).toFixed(1)+'" y2="'+(q.y+5).toFixed(1)+'" stroke="#fff" stroke-width="2.4"/>'
     h+='<text x="'+(q.x+21).toFixed(1)+'" y="'+(q.y+5).toFixed(1)+'" font-size="14" font-weight="900" font-family="system-ui,sans-serif" fill="'+MOB_ROT+'" stroke="#fff" stroke-width="3.5" paint-order="stroke">MOB '+m.nr+'</text>' })
   return h }
-// ── Ebenen (Peter 11.12.): Messen · Planquadrate · Unsere Schiffe · Seezeichen erklären ──────────────────────────────────────────
+// ── Ebenen (11.12.): Messen · Planquadrate · Unsere Schiffe · Seezeichen erklären ──────────────────────────────────────────
 // Ein Knopf „Ebenen ▾“ mit Ausklappliste; jeder Schalter gemerkt am Monitor (localStorage bw_eb_<name>, Messen wie bisher bw_messen).
 // Planquadrate (Kantonspolizei Thurgau, CC BY 4.0) und Seezeichen (OpenStreetMap, ODbL) kommen mit dem Streckennetz aus KAI und liegen
 // am Gerät (/api/seekarte/ebenen) — sie sind ohne Netz da. „Unsere Schiffe“ braucht Netz (/api/seekarte/flotte, alle 25 s, nur wenn an).
@@ -1178,7 +1177,7 @@ function zeichenTreffer(ll){ var z=naechstes(zeichenSichtbar(),ll,function(o){re
   var a=ebenen.seezeichen.arten[z[2]]||{art:'Seezeichen'}
   return { ll:[z[0],z[1]], html:function(){ return '<div class="tk">'+esc(a.art)+(z[3]?' · '+esc(z[3]):'')+'</div>'+(a.merkmale?'<div class="tm">'+esc(a.merkmale)+'</div>':'')+
     (a.erkl?'<div class="te">'+esc(a.erkl)+'</div>':'')+'<div class="tq">Seezeichen © OpenStreetMap-Mitwirkende · maßgeblich ist die amtliche Kennzeichnung</div>' } } }
-// ── Wegpunkte umsortieren (Peter 11.12.): reine Regel, geprüft in server/test/seekarte-wegpunkte.test.js ──
+// ── Wegpunkte umsortieren (11.12.): reine Regel, geprüft in server/test/seekarte-wegpunkte.test.js ──
 /*wpVerschieben*/function wpVerschieben(w,von,nach){
   var pts=w.pts.slice(), n=pts.length
   if(von<0||von>=n||nach<0||nach>=n||von===nach)return {pts:pts,aktiv:w.aktiv}

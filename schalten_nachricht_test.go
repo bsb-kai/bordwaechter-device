@@ -1,6 +1,6 @@
 package main
 
-// Schalten als fertige Nachricht aus KAI (Peter 2026-11-25, gleiche Fassung wie das Durchreichen): das Gerät kündigt
+// Schalten als fertige Nachricht aus KAI (2026-11-25, gleiche Fassung wie das Durchreichen): das Gerät kündigt
 // „nachricht“ an und veröffentlicht Thema + Inhalt nur noch. Ein älteres KAI schickt weiter Präfix + Kanal.
 
 import (

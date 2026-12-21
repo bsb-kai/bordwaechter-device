@@ -1,5 +1,5 @@
-;// Seite nach einem Update neu laden (KAI-Bordgerät ab 0.1.163; Peter 2026-12-04: der Knopf „Aufnahme“ kam auf der
-// MS-LINDAU erst nach dem Neuladen des Browsers — „bitte einbauen“). Eine Aktualisierung startet nur den Gerätedienst
+;// Seite nach einem Update neu laden (KAI-Bordgerät ab 0.1.163; 2026-12-04: der Knopf „Aufnahme“ kam auf der
+// MS-BEISPIEL erst nach dem Neuladen des Browsers — „bitte einbauen“). Eine Aktualisierung startet nur den Gerätedienst
 // neu, nicht den Browser am Monitor: der zeigte bis zum nächsten Einschalten die Seekarte/Pilot-Anzeige der alten
 // Fassung, die neue Knöpfe nicht kennt.
 // Eingebunden von seekarte.html und display.html. Der Gerätedienst setzt beim Ausliefern davor

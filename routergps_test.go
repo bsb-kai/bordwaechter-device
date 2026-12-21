@@ -73,7 +73,7 @@ func textRegs(m map[int]uint16, addr int, s string) {
 	}
 }
 
-// Router wie die Teltonika der MS-LINDAU: Breite 143, Länge 145, Tempo 179 (float32), Fix-Zeit 147, Router-Uhr 378
+// Router wie die Teltonika der MS-BEISPIEL: Breite 143, Länge 145, Tempo 179 (float32), Fix-Zeit 147, Router-Uhr 378
 func lindauRouter(t *testing.T, fixVorSek int) (string, int) {
 	jetzt := time.Now().UTC()
 	r := map[int]uint16{}
@@ -127,7 +127,7 @@ func TestManualHeisstAutomatischRouterGps(t *testing.T) {
 }
 
 func TestAutomatischOhneFixKeinePosition(t *testing.T) {
-	h, p := lindauRouter(t, 3*24*3600) // Fix seit drei Tagen (KS-CONSTANZE, 13.11.)
+	h, p := lindauRouter(t, 3*24*3600) // Fix seit drei Tagen (KS-BEISPIEL, 13.11.)
 	a := appMitRouter(t, h, p, "manual")
 	if _, err := a.src.Read(); err == nil {
 		t.Fatal("bei altem Fix darf es keine Position geben")

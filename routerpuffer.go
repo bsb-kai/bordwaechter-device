@@ -1,7 +1,7 @@
 package main
 
-// Router-Telemetrie (mit der GPS-Position des Teltonika) ohne Verbindung zu KAI puffern und nachliefern (Peter 2026-12-08,
-// MS-LINDAU: auf der Überfahrt FN ↔ Romanshorn fehlten immer wieder 2–20 Minuten Positionen, weil sie ohne Netz einfach
+// Router-Telemetrie (mit der GPS-Position des Teltonika) ohne Verbindung zu KAI puffern und nachliefern (2026-12-08,
+// MS-BEISPIEL: auf der Überfahrt FN ↔ Romanshorn fehlten immer wieder 2–20 Minuten Positionen, weil sie ohne Netz einfach
 // verloren gingen). Jeder Schnappschuss trägt seine Messzeit (UTC); KAI schreibt die Position mit dieser Zeit in die
 // Senke. Puffer auf der Platte (<config-dir>/router/puffer.json, höchstens rpMax Schnappschüsse, älteste fallen raus),
 // nachgeliefert älteste zuerst in Paketen à rpPaket. Damit ohne Netz weitergelesen wird, merkt sich das Gerät die

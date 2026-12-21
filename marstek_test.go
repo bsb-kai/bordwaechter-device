@@ -152,7 +152,7 @@ func TestMkErzwingenUndAblauf(t *testing.T) {
 	altS, altL := mkSchreibe, mkLeseReg1
 	defer func() { mkSchreibe, mkLeseReg1 = altS, altL }()
 	mkSchreibe = func(host string, port, unit, reg int, wert uint16) error {
-		if host != "192.168.82.200" || port != 502 || unit != 1 {
+		if host != "192.168.102.200" || port != 502 || unit != 1 {
 			t.Fatalf("Adresse %s:%d/%d", host, port, unit)
 		}
 		geschrieben = append(geschrieben, [2]int{reg, int(wert)})
@@ -160,7 +160,7 @@ func TestMkErzwingenUndAblauf(t *testing.T) {
 		return nil
 	}
 	mkLeseReg1 = func(_ string, _, _, reg int) ([]uint16, error) { return []uint16{regs[reg]}, nil }
-	cfg := &mkConfig{Aktiv: true, Host: "192.168.82.200", Port: 502, Unit: 1}
+	cfg := &mkConfig{Aktiv: true, Host: "192.168.102.200", Port: 502, Unit: 1}
 	z := &mkZustand{}
 	daten, _ := json.Marshal(mkBefehlDaten{Was: "laden", Watt: 1000, DauerMin: 30})
 	start := time.Date(2026, 12, 8, 10, 0, 0, 0, time.UTC)
@@ -226,7 +226,7 @@ func TestMkErzwingenFehlerSchaltetZurueck(t *testing.T) {
 	}
 	z := &mkZustand{}
 	daten, _ := json.Marshal(mkBefehlDaten{Was: "laden", Watt: 1000, DauerMin: 30})
-	e := z.erledige(mkBefehl{ID: 1, Art: "erzwingen", Daten: daten}, &mkConfig{Host: "192.168.82.200"}, time.Now())
+	e := z.erledige(mkBefehl{ID: 1, Art: "erzwingen", Daten: daten}, &mkConfig{Host: "192.168.102.200"}, time.Now())
 	if e.Ok || z.zwang != nil {
 		t.Fatalf("%+v", e)
 	}

@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// Punkt Hafen Konstanz (Beispiel aus Peters Auftrag), Radius 420 m, hinaus. Nur Platzhalter-Adressen, nie ein echter Token.
+// Punkt Hafen Konstanz (Beispiel), Radius 420 m, hinaus. Nur Platzhalter-Adressen, nie ein echter Token.
 var gaKN = gaAusloeser{ID: 7, Name: "Hafen verlassen Konstanz", Lat: 47.660339, Lng: 9.176689, RadiusM: 420, Ausloesen: "hinaus",
 	Adresse: "https://abspiel.example/v1/trigger/abc?token=PLATZHALTER&medium_id=240&dauer_sek=75", SperreMin: 10}
 

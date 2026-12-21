@@ -10,7 +10,7 @@ import (
 // Config: alle Einstellungen des Bordgeräts. Wird als JSON gespeichert und über die lokale
 // Web-Oberfläche gepflegt. Bewusst flach + mit Defaults, damit "installieren → eintragen → läuft".
 type Config struct {
-	KaiBaseURL    string `json:"kai_base_url"`   // z. B. https://kai-bsb.de  (Gerät ruft <base>/api/edge/… )
+	KaiBaseURL    string `json:"kai_base_url"`   // z. B. https://kai.beispiel.de  (Gerät ruft <base>/api/edge/… )
 	EdgeToken     string `json:"edge_token"`     // je Gerät, aus KAI-Verwaltung
 	ReportScan    bool   `json:"report_scan"`    // Netz-Scan (Geräte-Lebenszeichen → Asset Manager): ja/nein; nutzt den Edge-Token
 	ShipID        int    `json:"ship_id"`        // optional; 0 = aus dem Bundle übernehmen
@@ -25,7 +25,7 @@ type Config struct {
 	DisplayView   string `json:"display_view"`   // Startansicht des Geräte-Kiosks: "pilot" | "seekarte"
 	DisplayRotate string `json:"display_rotate"` // Bildschirmdrehung des Monitors: "normal"|"left"|"right"|"inverted"
 	// Seekarte im Hochformat: "kompakt" (oben kleiner, mehr Karte) | "gross" (bisherige Darstellung). Gepflegt in KAI
-	// (Anzeige am Monitor), nicht am Monitor selbst (Peter 2026-11-26: „Voreinstellung … und keiner kann es verändern“).
+	// (Anzeige am Monitor), nicht am Monitor selbst (2026-11-26: „Voreinstellung … und keiner kann es verändern“).
 	DisplaySize string `json:"display_size"`
 	// Standalone-/Offline-Navigation OHNE KAI: Ziel aus dem gespeicherten Streckennetz wählen.
 	// Nur dann zeigt die Seekarte das Ziel-Auswahlfeld. Wer KAI nutzt, bekommt die Route automatisch
@@ -45,7 +45,7 @@ type Config struct {
 		HeadingReg int    `json:"heading_reg"` // -1 = nicht vorhanden
 		Format     string `json:"format"`      // "float32" | "int32_1e7" | "int32_1e6"
 		PollSec    int    `json:"poll_sec"`
-		// Router bei GPS ohne Fix automatisch neu starten (gpsneustart.go, ab 0.1.158, Peter 2026-12-03). nil = an.
+		// Router bei GPS ohne Fix automatisch neu starten (gpsneustart.go, ab 0.1.158, 2026-12-03). nil = an.
 		AutoNeustart           *bool `json:"auto_neustart,omitempty"`
 		AutoNeustartMin        int   `json:"auto_neustart_min,omitempty"`         // nach … Min. ohne Fix (0 = Vorgabe 10)
 		AutoNeustartAbstandMin int   `json:"auto_neustart_abstand_min,omitempty"` // frühestens wieder nach … Min. (0 = Vorgabe 120)
@@ -64,7 +64,7 @@ type Config struct {
 		MinKmh          float64 `json:"min_kmh"`           // SIFA unter X km/h aus (0 = immer scharf)
 		CameraHarborOff bool    `json:"camera_harbor_off"` // Kamera-Alarm im Hafen aus
 		CameraMinKmh    float64 `json:"camera_min_kmh"`    // Kamera-Alarm unter X km/h aus (0 = immer scharf)
-		// Getrennte Schalter (Papier „Bordwächter: Kamera, SIFA und Seekarte“, Peter 2026-12-03, ab 0.1.158). Kommen aus KAI;
+		// Getrennte Schalter (Papier „Bordwächter: Kamera, SIFA und Seekarte“, 2026-12-03, ab 0.1.158). Kommen aus KAI;
 		// fehlen sie (älteres KAI), gelten die alten Felder oben (schalterVon in schalter.go).
 		An          *bool    `json:"an,omitempty"`           // SIFA (Lampe und Hupe) an/aus
 		KameraAlarm *bool    `json:"kamera_alarm,omitempty"` // Alarm bei Kamera-Erkennung (Personen und Boote)
@@ -117,7 +117,7 @@ type Config struct {
 		Seekarte *bool `json:"seekarte,omitempty"`
 	} `json:"detect"`
 
-	// Aufzeichnung auf Knopfdruck (aufnahme.go, ab 0.1.162; Peter 2026-12-03). Aus KAI gepflegt, Vorgabe: Knopf aus, kein Taster
+	// Aufzeichnung auf Knopfdruck (aufnahme.go, ab 0.1.162; 2026-12-03). Aus KAI gepflegt, Vorgabe: Knopf aus, kein Taster
 	// (noch nicht freigegeben). Ohne Auslöser läuft kein Mitschnitt. 0/leer = Vorgabe (2 Min., höchstens 10, 30 s, 854x480, 10/s).
 	Aufnahme struct {
 		SeekarteKnopf bool   `json:"seekarte_knopf"` // Knopf auf der Seekarte
@@ -179,7 +179,7 @@ type Config struct {
 
 func defaultConfig() *Config {
 	c := &Config{
-		KaiBaseURL:       "https://kai-bsb.de",
+		KaiBaseURL:       "https://kai.beispiel.de",
 		Listen:           ":8090",
 		SendPosition:     true,
 		BundleRefreshSec: 300,
@@ -221,7 +221,7 @@ func defaultConfig() *Config {
 	c.Detect.Labels = "person,boat"
 	c.Detect.MinScore = 0.6
 	c.Detect.PollSec = 3
-	c.Detect.Aufloesung = "1280x720" // 1080p ließ den Pi der MS-Lindau hängen (2026-11-02) — erst nach Prüfung höher
+	c.Detect.Aufloesung = "1280x720" // 1080p ließ den Pi der MS-Beispiel hängen (2026-11-02) — erst nach Prüfung höher
 	c.Info.Weather = true
 	c.Info.Pegel = true
 	c.Info.Lat = "47.66"

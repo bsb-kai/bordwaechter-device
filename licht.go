@@ -1,6 +1,6 @@
 package main
 
-// Licht über ein Lunatone-DALI-Gateway im Bord-Netz (MS-KONSTANZ, Peter 2026-11-07). Nur der Bordwächter spricht
+// Licht über ein Lunatone-DALI-Gateway im Bord-Netz (MS-BEISPIEL-2, 2026-11-07). Nur der Bordwächter spricht
 // mit dem Gateway (keine Anmeldung dort — es bleibt im Bord-Netz). Ablauf:
 //  - alle paar Sekunden GET http://<gateway>/devices → Zustand je Leuchte; bei Änderung (sonst minütlich) an KAI,
 //  - in derselben Anfrage holt er wartende Schaltbefehle aus KAI ab und quittiert die erledigten,
@@ -423,7 +423,7 @@ func (l *Licht) schluesselZustand() string {
 	case float64:
 		z = map[bool]string{true: "ein", false: "aus"}[x != 0]
 	}
-	// Sicherung gegen ein hängendes Web-IO (Peter 2026-11-07): „aus“ gilt nur, wenn das Gateway auch keine
+	// Sicherung gegen ein hängendes Web-IO (2026-11-07): „aus“ gilt nur, wenn das Gateway auch keine
 	// Leuchte mit Strom sieht. Sonst „unklar“ — dann wird NICHT gesperrt.
 	if z == "aus" && l.leuchtenMitStrom() {
 		return "unklar"
@@ -443,7 +443,7 @@ func (l *Licht) leuchtenMitStrom() bool {
 }
 
 func (l *Licht) ausfuehren(aktionen []lichtAktion) error {
-	// Der Schlüsselschalter ist nur eine Information (Peter 2026-11-08): auch bei „aus“ wird geschaltet —
+	// Der Schlüsselschalter ist nur eine Information (2026-11-08): auch bei „aus“ wird geschaltet —
 	// die Steuerung bleibt an, die Befehle gelten als Voreinstellung für die Leuchten.
 	fehler := []string{}
 	for _, a := range aktionen {
@@ -647,7 +647,7 @@ func (a *App) lichtPost(k *KaiClient, fehler string, sendStatus, fuehreAus bool)
 }
 
 // lichtSync: ein Abgleich mit KAI (Befehle holen/ausführen; sendStatus zusätzlich Stand melden).
-// A (Sofort-Rückmeldung, Peter 2026-11-11): wurde ein Befehl ausgeführt, liest der Bordwächter den
+// A (Sofort-Rückmeldung, 2026-11-11): wurde ein Befehl ausgeführt, liest der Bordwächter den
 // Gateway-Stand sofort neu und meldet die neue Farbe/Helligkeit gleich zurück — statt erst beim
 // nächsten Poll-Takt. Serialisiert über lichtSyncMu, damit langsamer und schneller Loop sich nicht
 // in die Quere kommen.
@@ -666,7 +666,7 @@ func (a *App) lichtMitKai(k *KaiClient, fehler string) {
 }
 
 // lichtBefehlLoop: fragt KAI im kurzen Takt NUR nach Schaltbefehlen (B: schnelle Reaktion,
-// Peter 2026-11-11). Der volle Stand-Abgleich läuft weiter im langsameren lichtLoop (poll_sek).
+// 2026-11-11). Der volle Stand-Abgleich läuft weiter im langsameren lichtLoop (poll_sek).
 // Zusammen mit der Sofort-Rückmeldung (A) reagiert das Licht so in unter einer Sekunde statt erst
 // beim nächsten Poll-Takt. Nur bei aktivem Gateway, sonst kein Leerlauf-Verkehr.
 func (a *App) lichtBefehlLoop() {
@@ -838,7 +838,7 @@ func (a *App) lichtRoutes(mux *http.ServeMux) {
 //go:embed licht.html
 var lichtHTML []byte
 
-// Lichtseite am Gerät (Peter 2026-11-08): DALI-Leuchten direkt im Bord-Netz schalten — auch ohne KAI/Internet, z. B. zum
+// Lichtseite am Gerät (2026-11-08): DALI-Leuchten direkt im Bord-Netz schalten — auch ohne KAI/Internet, z. B. zum
 // Prüfen vor Ort. Sieht aus wie das Bordlicht im Schiffsterminal (Kacheln, Reiter, Stimmungen). Nur mit Anmeldung an der
 // Geräteseite. Belastung: liest nur den ohnehin abgefragten Stand aus dem Speicher; die Seite fragt höchstens alle 3 s.
 func (a *App) lichtSeiteRoutes(mux *http.ServeMux) {

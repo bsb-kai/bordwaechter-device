@@ -1,6 +1,6 @@
 package main
 
-// Eine offen gehaltene Modbus-TCP-Verbindung je Teilnehmer (Peter 2026-12-08, MF-FRIEDRICHSHAFEN): der Marstek Venus E
+// Eine offen gehaltene Modbus-TCP-Verbindung je Teilnehmer (2026-12-08, MF-BEISPIEL): der Marstek Venus E
 // nimmt nur EINE Verbindung an und lehnt schnell folgende neue Verbindungen ab („connection refused“) — mit einer
 // Verbindung je Register kam nur der erste Wert (Ladestand) an. Wie die HA-Integration bleibt die Verbindung offen;
 // nach mkLeerlauf ohne Anfrage wird sie geschlossen (dann darf ein anderer Teilnehmer). Bei einem Fehler: schließen,
