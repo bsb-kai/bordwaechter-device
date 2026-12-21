@@ -17,6 +17,12 @@ package main
 //   • ohne frische Position (älter als 300 s, vgl. gpsFixMaxAlter) nichts tun; nach einer Lücke > 300 s ist der Zustand unbekannt;
 //   • Sperrzeit je Auslöser (in ausloeser/sperre.json, übersteht Neustart).
 // ⚠️ Die Adresse trägt einen Zugangs-Token — im Protokoll nur gaMaskiere() (dieselbe Regel wie maskiereAdresse in KAI).
+//
+// Von Hand (ab 0.1.181, Peter 2026-12-21, Klick-Dummy „Auslöser am Schiffsterminal“): der Schiffsführer drückt am Schiffsterminal
+// einen Knopf. Mit Netz legt KAI einen Auftrag an, den dieses Gerät beim Melden abholt (`kann: ["hand"]` → `ausloesen`); ohne Netz
+// reicht der KAI-Kiosk den Druck über GET/POST /api/bord/ausloeser?token=<bord_token> im Schiffsnetz hierher. Beide Wege rufen die
+// Adresse genau so auf wie GPS (einmal, bei Netzfehler bis 60 s erneut), ohne Sperrzeit (die Rückfrage am Terminal übernimmt das),
+// setzen die Sperrzeit aber neu. Ergebnis mit art „hand“ + von.
 
 import (
 	"encoding/json"
@@ -73,7 +79,10 @@ type gaErgebnis struct {
 	Fehler       string  `json:"fehler,omitempty"`
 	DauerMs      int64   `json:"dauer_ms"`
 	Versuche     int     `json:"versuche"`
-	Ergebnis     string  `json:"ergebnis"` // ok | fehler | verworfen
+	Ergebnis     string  `json:"ergebnis"`       // ok | fehler | verworfen
+	Art          string  `json:"art,omitempty"`  // "" = GPS, "hand" = von Hand (ab 0.1.181)
+	Von          string  `json:"von,omitempty"`  // bei „hand“: wer/wo
+	Name         string  `json:"name,omitempty"` // Name des Auslösers (für „Heute“ am Terminal ohne Netz; KAI übergeht ihn)
 }
 
 // ── Maskierung (wie maskiereAdresse in server/src/gps-ausloeser.js) ──
@@ -265,13 +274,23 @@ type gaLauf struct {
 	liste   []gaAusloeser
 	stand   string
 	puffer  []gaErgebnis
+	verlauf []gaErgebnis    // die letzten Auslösungen (GPS und Hand) — „Heute“ am Terminal ohne Netz
+	gesehen map[string]bool // schon ausgeführte Hand-Aufträge aus KAI (gegen doppeltes Ausführen)
 	pruefer *gaPruefer
 	weck    chan struct{}
 	hc      *http.Client
 }
 
+const gaVerlaufMax = 100
+
+// gaAktiv: der laufende Auslöser-Lauf (für /api/bord/ausloeser); nil, solange das Gerät kein Bordwächter ist.
+var (
+	gaAktivMu sync.Mutex
+	gaAktiv   *gaLauf
+)
+
 func neuGaLauf() *gaLauf {
-	return &gaLauf{pruefer: neuGaPruefer(), weck: make(chan struct{}, 1), hc: &http.Client{Timeout: gaZeitlimit}}
+	return &gaLauf{pruefer: neuGaPruefer(), weck: make(chan struct{}, 1), hc: &http.Client{Timeout: gaZeitlimit}, gesehen: map[string]bool{}}
 }
 
 func (l *gaLauf) laden() {
@@ -290,13 +309,16 @@ func (l *gaLauf) laden() {
 		}
 	}
 	_ = gaLesen("puffer.json", &l.puffer)
+	_ = gaLesen("verlauf.json", &l.verlauf)
 }
 
 func (l *gaLauf) sperreSpeichern() {
 	s := map[string]string{}
+	l.mu.Lock()
 	for id, t := range l.pruefer.sperre {
 		s[strconv.Itoa(id)] = t.UTC().Format(time.RFC3339)
 	}
+	l.mu.Unlock()
 	gaSchreiben("sperre.json", s)
 }
 
@@ -308,18 +330,31 @@ func (l *gaLauf) aufnehmen(e gaErgebnis) {
 		l.puffer = l.puffer[len(l.puffer)-gaPufferMax:]
 	}
 	p := append([]gaErgebnis{}, l.puffer...)
+	l.verlauf = append(l.verlauf, e)
+	if len(l.verlauf) > gaVerlaufMax {
+		l.verlauf = l.verlauf[len(l.verlauf)-gaVerlaufMax:]
+	}
+	v := append([]gaErgebnis{}, l.verlauf...)
 	l.mu.Unlock()
 	gaSchreiben("puffer.json", p)
+	gaSchreiben("verlauf.json", v)
 	select {
 	case l.weck <- struct{}{}:
 	default:
 	}
 }
 
+type gaHandAuftrag struct {
+	Ref         string `json:"ref"`
+	AusloeserID int    `json:"ausloeser_id"`
+	Von         string `json:"von"`
+}
+
 type gaAntwort struct {
-	Stand      string         `json:"stand"`
-	Ausloeser  *[]gaAusloeser `json:"ausloeser"` // nil = Stand stimmt, nichts ändern
-	Angenommen []string       `json:"angenommen"`
+	Stand      string          `json:"stand"`
+	Ausloeser  *[]gaAusloeser  `json:"ausloeser"` // nil = Stand stimmt, nichts ändern
+	Angenommen []string        `json:"angenommen"`
+	Ausloesen  []gaHandAuftrag `json:"ausloesen"` // Aufträge vom Schiffsterminal (KAI ab 2026-12-21; älteres KAI schickt keine)
 }
 
 // uebernehmen: Antwort aus KAI anwenden (rein bis auf das Speichern; getestet).
@@ -362,7 +397,7 @@ func (l *gaLauf) melden(k *KaiClient) (int, error) {
 	erg := append([]gaErgebnis{}, l.puffer[:n]...)
 	stand := l.stand
 	l.mu.Unlock()
-	data, code, err := k.do("POST", "/api/edge/gps-ausloeser", map[string]any{"stand": stand, "ergebnisse": erg})
+	data, code, err := k.do("POST", "/api/edge/gps-ausloeser", map[string]any{"stand": stand, "ergebnisse": erg, "kann": []string{"hand"}})
 	if err != nil || code != 200 {
 		return code, err
 	}
@@ -376,7 +411,74 @@ func (l *gaLauf) melden(k *KaiClient) (int, error) {
 		l.mu.Unlock()
 		logEvent("info", fmt.Sprintf("GPS-Auslöser aus KAI übernommen: %d aktiv", anz))
 	}
+	for _, h := range l.neueAuftraege(a.Ausloesen) {
+		go l.handLos(h)
+	}
 	return code, nil
+}
+
+// neueAuftraege: Hand-Aufträge aus KAI, die noch nicht ausgeführt wurden (rein; getestet). Unbekannte Auslöser werden mit Fehler
+// zurückgemeldet statt still verworfen.
+func (l *gaLauf) neueAuftraege(liste []gaHandAuftrag) []gaHandAuftrag {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	var neu []gaHandAuftrag
+	for _, h := range liste {
+		if h.Ref == "" || l.gesehen[h.Ref] {
+			continue
+		}
+		l.gesehen[h.Ref] = true
+		neu = append(neu, h)
+	}
+	return neu
+}
+
+func (l *gaLauf) finde(id int) (gaAusloeser, bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for _, a := range l.liste {
+		if a.ID == id {
+			return a, true
+		}
+	}
+	return gaAusloeser{}, false
+}
+
+// handLos: Auftrag aus KAI ausführen (über den Netzweg); Ref = die von KAI, damit KAI den Auftrag zuordnen kann.
+func (l *gaLauf) handLos(h gaHandAuftrag) {
+	a, ok := l.finde(h.AusloeserID)
+	if !ok {
+		l.aufnehmen(gaErgebnis{Ref: h.Ref, AusloeserID: h.AusloeserID, AusgeloestAt: time.Now().UTC().Format(time.RFC3339),
+			Ergebnis: "fehler", Fehler: "Auslöser am Bordwächter nicht bekannt", Art: "hand", Von: h.Von})
+		return
+	}
+	l.handAusfuehren(a, h.Ref, h.Von)
+}
+
+// handAusfuehren: Adresse wie bei GPS aufrufen (ohne Sperrzeit), Sperrzeit neu setzen, Ergebnis aufnehmen.
+func (l *gaLauf) handAusfuehren(a gaAusloeser, ref, von string) gaErgebnis {
+	jetzt := time.Now()
+	l.mu.Lock()
+	l.pruefer.sperre[a.ID] = jetzt
+	l.mu.Unlock()
+	l.sperreSpeichern()
+	x := gaAuslosung{A: a, Richtung: a.Ausloesen, At: jetzt}
+	e := gaAusfuehren(l.hc, x, time.Now)
+	if ref != "" {
+		e.Ref = ref
+	} else {
+		e.Ref = fmt.Sprintf("hand-%d-%d", a.ID, jetzt.UnixMilli())
+	}
+	e.Art, e.Von, e.Name = "hand", von, a.Name
+	e.Lat, e.Lng = 0, 0
+	log.Printf("gps-ausloeser: „%s“ von Hand (%s) → %s · %s, HTTP %d (%d ms, %d Versuche)", a.Name, von, gaMaskiere(a.Adresse), e.Ergebnis, e.Status, e.DauerMs, e.Versuche)
+	level := "info"
+	if e.Ergebnis != "ok" {
+		level = "warn"
+	}
+	logEvent(level, fmt.Sprintf("GPS-Auslöser „%s“ von Hand (%s): %s", a.Name, von, e.Ergebnis))
+	l.aufnehmen(e)
+	return e
 }
 
 func (l *gaLauf) kaiLoop(a *App) {
@@ -401,17 +503,24 @@ func (a *App) ausloeserLoop() {
 	}
 	l := neuGaLauf()
 	l.laden()
+	gaAktivMu.Lock()
+	gaAktiv = l
+	gaAktivMu.Unlock()
 	go l.kaiLoop(a)
 	t := time.NewTicker(time.Second)
 	defer t.Stop()
 	for range t.C {
+		pos := a.eng.CurrentPos()
 		l.mu.Lock()
 		liste := l.liste
+		var los, gesperrt []gaAuslosung
+		if len(liste) > 0 {
+			los, gesperrt = l.pruefer.schritt(liste, pos, time.Now())
+		}
 		l.mu.Unlock()
 		if len(liste) == 0 {
 			continue
 		}
-		los, gesperrt := l.pruefer.schritt(liste, a.eng.CurrentPos(), time.Now())
 		for _, x := range gesperrt {
 			logEvent("info", fmt.Sprintf("GPS-Auslöser „%s“ (%s): Sperrzeit läuft noch, nicht ausgelöst", x.A.Name, x.Richtung))
 		}
@@ -422,6 +531,7 @@ func (a *App) ausloeserLoop() {
 		for _, x := range los {
 			go func(x gaAuslosung) {
 				e := gaAusfuehren(l.hc, x, time.Now)
+				e.Name = x.A.Name
 				text := e.Ergebnis
 				if e.Status > 0 {
 					text += fmt.Sprintf(", HTTP %d", e.Status)
@@ -438,5 +548,105 @@ func (a *App) ausloeserLoop() {
 				l.aufnehmen(e)
 			}(x)
 		}
+	}
+}
+
+// ---------- Schiffsterminal ohne Netz (KAI-Kiosk im Schiffsnetz, ab 0.1.181) ----------
+
+const gaHandWarten = 15 * time.Second // so lange wartet die Antwort auf das Ergebnis; danach „läuft noch“
+
+type gaBordKnopf struct {
+	ID        int        `json:"id"`
+	Name      string     `json:"name"`
+	Ausloesen string     `json:"ausloesen"`
+	Zuletzt   *gaZuletzt `json:"zuletzt,omitempty"`
+}
+type gaZuletzt struct {
+	At  string `json:"at"`
+	Art string `json:"art"`
+}
+
+// bordSicht: Knöpfe (ohne Adresse!) mit „zuletzt“ und die Auslösungen der letzten 24 h, neueste zuerst (rein; getestet).
+func (l *gaLauf) bordSicht(jetzt time.Time) map[string]any {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	zul := map[int]gaZuletzt{}
+	heute := []map[string]any{}
+	for i := len(l.verlauf) - 1; i >= 0; i-- {
+		e := l.verlauf[i]
+		t, err := time.Parse(time.RFC3339, e.AusgeloestAt)
+		if err != nil {
+			continue
+		}
+		art := "gps"
+		if e.Art == "hand" {
+			art = "hand"
+		}
+		if z, ok := zul[e.AusloeserID]; !ok || z.At < e.AusgeloestAt {
+			zul[e.AusloeserID] = gaZuletzt{At: e.AusgeloestAt, Art: art}
+		}
+		if jetzt.Sub(t) > 24*time.Hour {
+			continue
+		}
+		heute = append(heute, map[string]any{"ausloeser_id": e.AusloeserID, "name": e.Name, "at": e.AusgeloestAt, "art": art, "von": e.Von,
+			"ergebnis": e.Ergebnis, "status": e.Status, "dauer_ms": e.DauerMs, "fehler": e.Fehler})
+	}
+	knoepfe := []gaBordKnopf{}
+	for _, a := range l.liste {
+		k := gaBordKnopf{ID: a.ID, Name: a.Name, Ausloesen: a.Ausloesen}
+		if z, ok := zul[a.ID]; ok {
+			zz := z
+			k.Zuletzt = &zz
+		}
+		knoepfe = append(knoepfe, k)
+	}
+	return map[string]any{"kann": true, "ausloeser": knoepfe, "heute": heute}
+}
+
+// handleBordAusloeser: GET/POST /api/bord/ausloeser?token=<bord_token>[&id=<Auslöser>&von=<Name>] — die Knöpfe des Schiffsterminals
+// ohne Netz. Aufgerufen NUR vom KAI-Kiosk an Bord; Schlüssel = Lese-Schlüssel aus dem Herzschlag (bord_token). Nur am Bordwächter,
+// der die Auslöser hat (der zuständige; die anderen haben eine leere Liste).
+func (a *App) handleBordAusloeser(w http.ResponseWriter, r *http.Request) {
+	if !bordTokenPasst(r) {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	gaAktivMu.Lock()
+	l := gaAktiv
+	gaAktivMu.Unlock()
+	w.Header().Set("Cache-Control", "no-store")
+	if l == nil || !istBordwaechterRolle(a.getCfg().Rolle) {
+		http.Error(w, "keine Auslöser an diesem Gerät", http.StatusNotFound)
+		return
+	}
+	if r.Method != http.MethodPost {
+		writeJSON(w, l.bordSicht(time.Now()))
+		return
+	}
+	l.bordAusloesen(w, r)
+}
+
+// bordAusloesen: POST — löst aus und wartet bis gaHandWarten auf das Ergebnis (getestet ohne App).
+func (l *gaLauf) bordAusloesen(w http.ResponseWriter, r *http.Request) {
+	id, _ := strconv.Atoi(r.URL.Query().Get("id"))
+	aus, ok := l.finde(id)
+	if !ok {
+		http.Error(w, "Auslöser an diesem Bordwächter nicht bekannt", http.StatusNotFound)
+		return
+	}
+	von := r.URL.Query().Get("von")
+	if len([]rune(von)) > 120 {
+		von = string([]rune(von)[:120])
+	}
+	if von == "" {
+		von = "Schiffsterminal (ohne Netz)"
+	}
+	fertig := make(chan gaErgebnis, 1)
+	go func() { fertig <- l.handAusfuehren(aus, "", von) }()
+	select {
+	case e := <-fertig:
+		writeJSON(w, map[string]any{"ok": e.Ergebnis == "ok", "ergebnis": e})
+	case <-time.After(gaHandWarten):
+		writeJSON(w, map[string]any{"ok": true, "laeuft": true, "hinweis": "Das Abspielsystem antwortet nicht — der Bordwächter versucht es bis zu 60 Sekunden lang erneut."})
 	}
 }
