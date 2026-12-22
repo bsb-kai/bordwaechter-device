@@ -17,14 +17,17 @@ import (
 )
 
 type SystemData struct {
-	CPUTempC   *float64 `json:"cpu_temp_c,omitempty"`   // CPU-Temperatur °C
-	CPUPct     *float64 `json:"cpu_pct,omitempty"`      // CPU-Auslastung % (über das Messintervall)
-	Load1      *float64 `json:"load1,omitempty"`        // Systemlast 1 min
-	MemPct     *float64 `json:"mem_pct,omitempty"`      // belegter Arbeitsspeicher %
-	MemTotalMB *int     `json:"mem_total_mb,omitempty"` // RAM gesamt MB
-	DiskPct    *float64 `json:"disk_pct,omitempty"`     // belegte Systemplatte %
-	UptimeSec  int      `json:"uptime_sec"`             // Laufzeit seit Start
-	AgeSec     int      `json:"age_sec"`                // Alter dieser Messung
+	CPUTempC   *float64 `json:"cpu_temp_c,omitempty"`     // CPU-Temperatur °C
+	CPUPct     *float64 `json:"cpu_pct,omitempty"`        // CPU-Auslastung % (über das Messintervall)
+	Load1      *float64 `json:"load1,omitempty"`          // Systemlast 1 min
+	MemPct     *float64 `json:"mem_pct,omitempty"`        // belegter Arbeitsspeicher %
+	MemTotalMB *int     `json:"mem_total_mb,omitempty"`   // RAM gesamt MB
+	DiskPct    *float64 `json:"disk_pct,omitempty"`       // belegte Systemplatte %
+	DiskGB     *float64 `json:"disk_gb,omitempty"`        // Größe des Dateisystems GB (ab 0.1.185)
+	KarteGB    *float64 `json:"karte_gb,omitempty"`       // Größe der ganzen Karte/Platte GB
+	KarteBrach *float64 `json:"karte_brach_gb,omitempty"` // davon vom System nicht genutzt GB (speicher.go)
+	UptimeSec  int      `json:"uptime_sec"`               // Laufzeit seit Start
+	AgeSec     int      `json:"age_sec"`                  // Alter dieser Messung
 }
 
 // --- reine, testbare Parser --------------------------------------------------
@@ -164,6 +167,10 @@ func collectSystem() *SystemData {
 	if d, ok := diskPct("/"); ok {
 		s.DiskPct = &d
 	}
+	if k, err := karteLesen("/"); err == nil {
+		fs, ges, brach := float64(k.FsByte)/gb, float64(k.KarteByte)/gb, float64(k.brachByte())/gb
+		s.DiskGB, s.KarteGB, s.KarteBrach = &fs, &ges, &brach
+	}
 	if b1, t1, ok1 := cpuBusyTotal(readFileStr("/proc/stat")); ok1 {
 		time.Sleep(500 * time.Millisecond)
 		if b2, t2, ok2 := cpuBusyTotal(readFileStr("/proc/stat")); ok2 && t2 > t1 {
@@ -182,6 +189,7 @@ func (a *App) sysLoop() {
 	for {
 		s := collectSystem()
 		a.setSys(s)
+		speicherSpur(s.DiskPct)
 		time.Sleep(15 * time.Second)
 	}
 }

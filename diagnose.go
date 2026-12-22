@@ -110,7 +110,7 @@ func diagnoseLaufen() []diagPunkt {
 
 	p = append(p, diagPunkt{Titel: "Modbus TCP im Schiffsnetz (Port 502)", Befehl: "ARP-Nachbarn: Port 502, Marstek Venus E v3 lesen (Unit 1)", Ausgabe: modbusNachbarnText()})
 	add("Speicher", "df -h / /boot/firmware 2>/dev/null; free -h", nil)
-	return p
+	return append(p, speicherDiagnose()...)
 }
 
 func (a *App) diagnoseSenden(n int) {

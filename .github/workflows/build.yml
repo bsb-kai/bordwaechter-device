@@ -21,6 +21,10 @@ jobs:
         run: CGO_ENABLED=0 go vet ./...
       - name: Test
         run: CGO_ENABLED=0 go test ./...
+      - name: Speicher vergrößern an einem Schleifenlaufwerk
+        run: |
+          CGO_ENABLED=0 go test -c -o /tmp/bw.test .
+          sudo ./pruef-speicher.sh /tmp/bw.test
       - name: Build (amd64 + arm64)
         run: |
           mkdir -p dist

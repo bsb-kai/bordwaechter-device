@@ -306,6 +306,10 @@ func (a *App) geraetBefehl(b *kaiBefehlT) bool {
 		// Router-Neustart per Modbus (routerneustart.go): je Nummer nur einmal, Quittung wird nachgereicht
 		go a.routerModbusNeustart(b.N)
 		return true
+	case "speicher_vergroessern":
+		// Systempartition bis zum Kartenende (speicher.go) — Quittung mit Ergebnis nach dem Lauf
+		go a.speicherBefehl(b.N)
+		return true
 	case "airplay_setup":
 		go a.airplayEinrichten()
 		if k != nil {
