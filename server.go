@@ -44,7 +44,7 @@ func handleNeuladenJS(w http.ResponseWriter, r *http.Request) {
 }
 
 // Quelle für den Self-Update ("Aktualisieren"-Knopf): die neueste Release-Binärdatei des Geräte-Repos.
-const updateBase = "https://github.com/surfer2005/bordwaechter-device/releases/latest/download"
+const updateBase = "https://github.com/bsb-kai/bordwaechter-device/releases/latest/download"
 
 // reexecSoon startet den Dienst neu, damit nach Selbst-Update bzw. Konfig-/GPS-/GPIO-Änderung der NEUE
 // Stand läuft. ZUVERLÄSSIGSTER Weg unter systemd: sich einfach beenden — `Restart=always`
@@ -102,7 +102,7 @@ func selfUpdate() error {
 // „Aktualisieren"-Knopf (releases/latest). Zwischengespeichert (1 h); bei Offline/Fehler bleibt der
 // letzte bekannte Stand. So sieht der Kollege beim Öffnen der Konfigseite, dass eine neue Version
 // bereitsteht, statt extra informiert werden zu müssen.
-const ghLatestAPI = "https://api.github.com/repos/surfer2005/bordwaechter-device/releases/latest"
+const ghLatestAPI = "https://api.github.com/repos/bsb-kai/bordwaechter-device/releases/latest"
 
 var (
 	relMu  sync.Mutex

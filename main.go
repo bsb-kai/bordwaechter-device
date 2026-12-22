@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-const version = "0.1.183"
+const version = "0.1.184"
 
 // imAddon: läuft als Home-Assistant-Add-on (Übergang, z. B. MS-BEISPIEL-2 2026-11) — der Rechner gehört Home Assistant:
 // kein Hostname/SSH/VNC/Netzwerk/Kiosk setzen, keine Selbstaktualisierung (die macht Home Assistant).
