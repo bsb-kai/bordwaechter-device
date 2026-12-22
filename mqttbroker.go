@@ -63,6 +63,9 @@ type MQTTBroker struct {
 	verbunden map[int]time.Time // SensorID → letzte Verbindung
 	// zuordnen: Thema → SensorID (0 = keiner). Für den gemeinsamen Zugang, der nicht an einen Sensor gebunden ist.
 	zuordnen func(topic string) int
+	// abonniert: nach SUBACK (und zurückgehaltenen Nachrichten) mit den neu angenommenen Filtern — der Bordwächter holt
+	// darüber verpasste Firmware-Anstöße nach (fwnachholen.go, 0.1.183).
+	abonniert func(z mqttZugang, filter []string)
 }
 
 func neuerMQTTBroker(auth mqttAuth, eingang mqttEingang) *MQTTBroker {
@@ -388,6 +391,9 @@ func (b *MQTTBroker) bedienen(conn net.Conn) {
 			b.mu.Unlock()
 			for t, v := range alt {
 				c.publish(t, v, true)
+			}
+			if b.abonniert != nil && len(neu) > 0 {
+				b.abonniert(c.zugang, neu)
 			}
 		case 10: // UNSUBSCRIBE
 			if len(p) < 2 {

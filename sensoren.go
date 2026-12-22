@@ -142,6 +142,10 @@ type Sensorik struct {
 	lampeAn      bool
 	gesendet     time.Time
 	geladenAm    time.Time
+	// Firmware-Anstoß nachholen (fwnachholen.go, 0.1.183): gemeldeter Stand je Sensor, Versuche, letztes SUBSCRIBE je IP
+	fwGemeldet  map[int]string
+	fwNachhol   map[int]*fwNachholStand
+	fwAbonniert map[string]time.Time
 }
 
 // brokerZugang: der geteilte MQTT-Zugang (HA-Modell). Das Gerät bekommt nur Benutzer + Salt + Hash.
@@ -413,6 +417,7 @@ func (s *Sensorik) eingang(z mqttZugang, topic string, payload []byte) {
 		st.VerbindungIP = z.IP
 	}
 	st.ZuletztAt = jetzt.Format(time.RFC3339)
+	s.fwStandGemeldet(d, topic, payload) // für das Nachholen verpasster Firmware-Anstöße (auch beim Durchreichen)
 	if s.durchreichen {
 		s.rohMerken(z, d, topic, payload, jetzt)
 		return
@@ -1006,17 +1011,24 @@ func (a *App) sensorRoutes(mux interface {
 			http.NotFound(w, r)
 			return
 		}
+		beginn := time.Now()
 		f, err := os.Open(filepath.Join(sensorOrdner(), "fw", m[1], m[2]))
 		if err != nil {
+			fwAbrufMelden(r, m[1], m[2], nil, -1, beginn)
 			http.NotFound(w, r)
 			return
 		}
 		defer f.Close()
 		st, err := f.Stat()
 		if err != nil {
+			fwAbrufMelden(r, m[1], m[2], nil, -1, beginn)
 			http.NotFound(w, r)
 			return
 		}
+		// Diagnose (0.1.183): jeder Abruf gedrosselt ins Geräteprotokoll — Sensor, IP, Ergebnis, Bytes, Dauer
+		aw := &fwAbrufWriter{ResponseWriter: w}
+		w = aw
+		defer func() { fwAbrufMelden(r, m[1], m[2], aw, st.Size(), beginn) }()
 		if strings.HasSuffix(m[2], ".json") {
 			w.Header().Set("Content-Type", "application/json")
 		} else {
@@ -1111,6 +1123,12 @@ func (a *App) sensorLoop() {
 			return d.ID
 		}
 		return 0
+	}
+	// Verpasster Firmware-Anstoß: sobald der Sensor das Knopf-Thema abonniert hat, nachdrücken (fwnachholen.go)
+	s.broker.abonniert = func(z mqttZugang, filter []string) {
+		if thema := s.fwNachholen(z, filter, time.Now()); thema != "" {
+			s.broker.Senden(thema, []byte("PRESS"), false)
+		}
 	}
 	port := os.Getenv("BORDWAECHTER_MQTT_PORT") // im Add-on 1885 (Mosquitto von Home Assistant belegt 1883 und 1884)
 	if port == "" {
